@@ -1,5 +1,6 @@
 const EventEmitter = require('events')
 const runEntrypoint = require('@companion-module/base').runEntrypoint
+const { GetVariableDefinitions } = require('./variables')
 const constants = require('./constants')
 
 jest.mock('@companion-module/base', () => {
@@ -159,6 +160,26 @@ describe('ModuleInstance', () => {
 				],
 			})
 			expect(instance.sendOsc).toHaveBeenCalledWith('/eos/get/cp', [{ type: 'i', value: 3 }], false)
+		})
+
+		test('ignores changes to labels above the polling limit', () => {
+			instance.oscSocket.emit('message', {
+				address: '/eos/out/notify/cp/list/0/2',
+				args: [
+					{ type: 'i', value: 1 },
+					{ type: 'i', value: 31 },
+				],
+			})
+			expect(instance.sendOsc).not.toHaveBeenCalled()
+		})
+
+		test('defines a variable for each polled palette label', () => {
+			const ids = GetVariableDefinitions(instance).map((definition) => definition.variableId)
+			for (const type of ['ip', 'fp', 'cp', 'bp']) {
+				expect(ids).toContain(`${type}_label_1`)
+				expect(ids).toContain(`${type}_label_30`)
+				expect(ids).not.toContain(`${type}_label_31`)
+			}
 		})
 
 		test('reports an unnamed palette as a space', () => {
