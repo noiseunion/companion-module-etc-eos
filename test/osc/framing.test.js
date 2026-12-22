@@ -23,3 +23,7 @@ describe.each([
 test('puts the length in front', () => {
 	expect(createFraming(false).encode(Buffer.from([5, 6]))).toEqual(Buffer.from([0, 0, 0, 2, 5, 6]))
 })
+
+test('SLIP puts a marker on each side', () => {
+	expect(createFraming(true).encode(Buffer.from([5, 6]))).toEqual(Buffer.from([0xc0, 5, 6, 0xc0]))
+})

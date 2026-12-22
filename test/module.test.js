@@ -2,44 +2,41 @@ jest.mock('@companion-module/base', () => ({
 	...jest.requireActual('@companion-module/base'),
 	InstanceBase: require('./support/fake-instance-base').FakeInstanceBase,
 }))
-jest.mock('../src/config', () => ({ ...jest.requireActual('../src/config'), eosPort: jest.fn() }))
+jest.mock('../src/osc/connection', () => ({ EosConnection: require('./support/mock-console').MockConsole }))
 
 const { InstanceStatus } = require('@companion-module/base')
-const { eosPort } = require('../src/config')
 const { EosModule } = require('../src/module')
-const { FakeEos } = require('./support/fake-eos')
-const { waitFor } = require('./support/wait-for')
+const { MockConsole } = require('./support/mock-console')
 
-const text = (value) => ({ type: 's', value })
-const config = { host: '127.0.0.1', user_id: 1, use_slip: true, num_labels: 2 }
+const config = { host: '10.0.0.1', user_id: 1, use_slip: true, num_labels: 2 }
 
-describe('EosModule, connected to a console', () => {
-	let eos, instance
-	const connected = () => instance.store.get('connected') === true
-	const allLabelsRequested = () => eos.addresses().filter((address) => address === '/eos/get/macro').length === 2
+describe('EosModule', () => {
+	let instance
+	const eos = () => MockConsole.instances.at(-1)
+	const status = () => instance.statuses.at(-1).status
+	const errors = () => instance.logs.filter(({ level }) => level === 'error').map(({ message }) => message)
 
 	beforeEach(async () => {
-		eos = new FakeEos()
-		await eos.start()
-		eosPort.mockReturnValue(eos.port)
+		jest.useFakeTimers()
+		MockConsole.instances = []
 		instance = new EosModule()
-		instance.config = config
+		await instance.init(config)
+		eos().accept()
 	})
 
 	afterEach(async () => {
 		await instance.destroy()
-		await eos.stop()
-		jest.restoreAllMocks()
+		jest.useRealTimers()
 	})
 
-	const start = async () => {
-		await instance.init(config)
-		await waitFor(() => connected() && allLabelsRequested())
-	}
+	test('opens a connection using the settings', () => {
+		expect(eos().options).toEqual({ host: '10.0.0.1', port: 3037, useSlip: true })
+		expect(eos().open).toHaveBeenCalledTimes(1)
+		expect(status()).toBe(InstanceStatus.Ok)
+	})
 
-	test('asks for everything once connected', async () => {
-		await start()
-		expect(eos.addresses()).toEqual([
+	test('asks for everything once connected', () => {
+		expect(eos().addresses()).toEqual([
 			'/eos/reset',
 			'/eos/user',
 			'/eos/subscribe',
@@ -51,83 +48,83 @@ describe('EosModule, connected to a console', () => {
 			'/eos/get/macro',
 			'/eos/get/macro',
 		])
-		expect(instance.statuses.at(-1).status).toBe(InstanceStatus.Ok)
 	})
 
-	test('turns messages into variables', async () => {
-		await start()
-		eos.say('/eos/out/show/name', text('Christmas'))
-		await waitFor(() => instance.variables.show_name === 'Christmas')
+	test('turns messages into variables', () => {
+		eos().say('/eos/out/show/name', 'Christmas')
+		expect(instance.variables.show_name).toBe('Christmas')
 	})
 
 	test('sends actions to the console', async () => {
-		await start()
-		await instance.actions.press_key.callback(
-			{ options: { key: 'live' } },
-			{ parseVariablesInString: async (value) => value },
-		)
-		await eos.waitForMessage('/eos/key/live')
+		const context = { parseVariablesInString: async (value) => value }
+		await instance.actions.press_key.callback({ options: { key: 'live' } }, context)
+		expect(eos().addresses().at(-1)).toBe('/eos/key/live')
 	})
 
-	test('clears the encoders when the channel changes', async () => {
-		await start()
-		eos.say('/eos/out/active/wheel/1', text('Pan [10]'), { type: 'i', value: 2 }, { type: 'f', value: 10 })
-		await waitFor(() => instance.variables.cat2_wheel_count === 1)
-		eos.say('/eos/out/active/chan', text('51'))
-		await waitFor(() => instance.variables.cat2_wheel_count === '')
-		expect(instance.variables.enc_pan_stringval).toBe('')
+	test('clears the encoders when the channel changes', () => {
+		eos().say('/eos/out/active/wheel/1', 'Pan [10]', 2, 10)
+		jest.advanceTimersByTime(100)
+		expect(instance.variables).toMatchObject({ cat2_wheel_count: 1, enc_pan_stringval: '10' })
+
+		eos().say('/eos/out/active/chan', '51')
+		expect(instance.variables).toMatchObject({ cat2_wheel_count: '', enc_pan_stringval: '' })
 	})
 
 	test('keeps known values when only the label count changes', async () => {
-		await start()
-		eos.say('/eos/out/show/name', text('Christmas'))
-		await waitFor(() => instance.variables.show_name === 'Christmas')
-
+		eos().say('/eos/out/show/name', 'Christmas')
 		await instance.configUpdated({ ...config, num_labels: 3 })
-		expect(instance.variables.show_name).toBe('Christmas')
-		expect(instance.variables).toHaveProperty('group_label_3', '')
-		expect(eos.connections).toBe(1)
+		expect(instance.variables).toMatchObject({ show_name: 'Christmas', group_label_3: '' })
+		expect(MockConsole.instances).toHaveLength(1)
+	})
+
+	test('does nothing when the settings are unchanged', async () => {
+		const sent = eos().received.length
+		await instance.configUpdated({ ...config })
+		expect(eos().received).toHaveLength(sent)
+		expect(MockConsole.instances).toHaveLength(1)
 	})
 
 	test('reconnects when a connection setting changes', async () => {
-		await start()
+		const first = eos()
 		await instance.configUpdated({ ...config, user_id: 2 })
-		await waitFor(() => eos.connections === 2 && connected())
+		expect(first.close).toHaveBeenCalled()
+		expect(MockConsole.instances).toHaveLength(2)
+
+		eos().accept()
+		expect(eos().received).toContainEqual({ address: '/eos/user', args: [{ type: 'i', value: 2 }] })
 	})
 
-	test('survives a message it cannot handle', async () => {
-		await start()
+	test('survives a message it cannot handle', () => {
 		jest.spyOn(instance.router, 'dispatch').mockImplementationOnce(() => {
 			throw new Error('boom')
 		})
-		eos.say('/eos/out/show/name', text('Bad'))
-		await waitFor(() => instance.logs.some(({ level }) => level === 'error'))
-		eos.say('/eos/out/show/name', text('Good'))
-		await waitFor(() => instance.variables.show_name === 'Good')
+		eos().say('/eos/out/show/name', 'Bad')
+		eos().say('/eos/out/show/name', 'Good')
+		expect(errors()).toEqual(['Could not handle /eos/out/show/name: boom'])
+		expect(instance.variables.show_name).toBe('Good')
 	})
 
-	test('logs connection errors, but only while connected', async () => {
-		await start()
-		instance.connection.emit('error', new Error('broken'))
-		instance.setConnected(false)
-		instance.connection.emit('error', new Error('still down'))
-		const errors = instance.logs.filter(({ level }) => level === 'error').map(({ message }) => message)
-		expect(errors).toEqual(['Error: broken'])
+	test('logs connection errors, but only while connected', () => {
+		eos().emit('error', new Error('broken'))
+		eos().drop()
+		eos().emit('error', new Error('still down'))
+		expect(errors()).toEqual(['Error: broken'])
 	})
 
-	test('reports losing the console', async () => {
-		await start()
-		eos.dropConnection()
-		await waitFor(() => instance.statuses.at(-1).status === InstanceStatus.Disconnected)
+	test('reports losing the console', () => {
+		eos().drop()
+		expect(status()).toBe(InstanceStatus.Disconnected)
 		expect(instance.checkedFeedbacks.at(-1)).toBe('connected')
 	})
-})
 
-test('asks for an address when there is none', async () => {
-	const instance = new EosModule()
-	await instance.init({ ...config, host: '' })
-	expect(instance.statuses.at(-1).status).toBe(InstanceStatus.BadConfig)
-	expect(() => instance.client.pressKey('live')).not.toThrow()
-	expect(instance.getConfigFields()).toHaveLength(4)
-	await instance.destroy()
+	test('asks for an address when there is none', async () => {
+		await instance.configUpdated({ ...config, host: '' })
+		expect(status()).toBe(InstanceStatus.BadConfig)
+		expect(MockConsole.instances).toHaveLength(1)
+		expect(() => instance.client.pressKey('live')).not.toThrow()
+	})
+
+	test('offers its settings', () => {
+		expect(instance.getConfigFields()).toHaveLength(4)
+	})
 })

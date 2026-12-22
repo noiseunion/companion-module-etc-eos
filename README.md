@@ -20,16 +20,16 @@ Needs Node.js 22 or later, and [Corepack](https://github.com/nodejs/corepack) fo
 
 ## How it fits together
 
-| Path               | Responsibility                                                     |
-| ------------------ | ------------------------------------------------------------------ |
-| `src/module.js`    | Follows Companion's lifecycle, and wires the parts together        |
-| `src/config.js`    | The module's settings                                              |
-| `src/osc/`         | Talking to Eos: the connection, framing, routing and commands      |
-| `src/handlers/`    | Reacting to messages from Eos, with one file per kind of message   |
-| `src/parsers/`     | Turning Eos's text into values                                     |
-| `src/state/`       | What we know about the console                                     |
-| `src/definitions/` | What Companion offers: actions, feedbacks, variables and presets   |
-| `test/`            | Mirrors `src/`. `test/support/` has a fake console that speaks TCP |
+| Path               | Responsibility                                                   |
+| ------------------ | ---------------------------------------------------------------- |
+| `src/module.js`    | Follows Companion's lifecycle, and wires the parts together      |
+| `src/config.js`    | The module's settings                                            |
+| `src/osc/`         | Talking to Eos: the connection, framing, routing and commands    |
+| `src/handlers/`    | Reacting to messages from Eos, with one file per kind of message |
+| `src/parsers/`     | Turning Eos's text into values                                   |
+| `src/state/`       | What we know about the console                                   |
+| `src/definitions/` | What Companion offers: actions, feedbacks, variables and presets |
+| `test/`            | Mirrors `src/`. Uses a mock console, and blocks real connections |
 
 A message from Eos goes through `EosConnection`, `MessageRouter`, a handler, then `StateStore`, which updates
 Companion's variables. An action goes through `EosClient`, then `EosConnection`.
