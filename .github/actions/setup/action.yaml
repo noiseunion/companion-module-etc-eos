@@ -1,0 +1,14 @@
+name: Setup
+description: Installs Node.js and the module's dependencies
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 26
+    # Node 26 no longer includes Corepack, which provides the Yarn version set in package.json.
+    - run: npm install --global corepack && corepack enable
+      shell: bash
+    - run: yarn install --immutable
+      shell: bash
