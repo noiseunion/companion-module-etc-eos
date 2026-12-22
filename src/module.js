@@ -76,7 +76,7 @@ class EosModule extends InstanceBase {
 
 	defineVariablesAndPresets() {
 		const count = labelsToPoll(this.config)
-		const variables = getVariableDefinitions(count)
+		const variables = getVariableDefinitions(this.config)
 		this.setVariableDefinitions(variables)
 		this.setVariableValues({ ...blankValues(variables), ...this.store.values })
 		this.setPresetDefinitions(getPresetDefinitions(count))

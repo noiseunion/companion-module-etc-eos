@@ -46,7 +46,7 @@ _A User ID of `-1` refers to whichever user the console is currently set to._
 
 The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, otherwise it will use port 3032. This is a new option since EOS 3.1 for 3rd party connections.
 
-The **Labels to poll** setting controls how many `group_label_X`, `preset_label_X`, `macro_label_X` and palette label variables are created and actively queried from the console.
+The **Labels to poll** setting controls how many `group_label_X`, `preset_label_X`, `macro_label_X`, palette, submaster and effect label variables are created and actively queried from the console.
 
 ## Actions
 
@@ -266,18 +266,20 @@ By default this is:
 
 group_label_1 through group_label_30
 
-## Palette labels
+## Palette, submaster and effect labels
 
-Palette labels work the same way, up to your configured **Labels to poll** value:
+These work the same way, up to your configured **Labels to poll** value:
 
-| Variable   | Description              |
-| ---------- | ------------------------ |
-| ip_label_X | Intensity palette labels |
-| fp_label_X | Focus palette labels     |
-| cp_label_X | Color palette labels     |
-| bp_label_X | Beam palette labels      |
+| Variable    | Description              |
+| ----------- | ------------------------ |
+| ip_label_X  | Intensity palette labels |
+| fp_label_X  | Focus palette labels     |
+| cp_label_X  | Color palette labels     |
+| bp_label_X  | Beam palette labels      |
+| sub_label_X | Submaster labels         |
+| fx_label_X  | Effect labels            |
 
-A palette with no label shows as a single space, and one that doesn't exist is empty. Palettes with a decimal number aren't polled.
+One with no label shows as a single space, and one that doesn't exist is empty. Decimal numbers aren't polled. The effects that come with Eos, from 901 to 918, are always included.
 
 ## Feedbacks
 

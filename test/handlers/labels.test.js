@@ -2,7 +2,7 @@ const { createHandlerContext } = require('../support/handler-context')
 const { changedTargets } = require('../../src/handlers/labels')
 
 describe('labels', () => {
-	test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp'])('tracks %s labels', (type) => {
+	test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp', 'sub', 'fx'])('tracks %s labels', (type) => {
 		const { receive, variables } = createHandlerContext()
 		receive(`/eos/out/get/${type}/3/list/0/5`, 0, 'uid', 'Front')
 		expect(variables).toEqual({ [`${type}_label_3`]: 'Front' })
@@ -40,6 +40,14 @@ describe('labels', () => {
 			['group', 9],
 			['group', 10],
 		])
+	})
+
+	test('follows changes to built-in effects, but not to others with high numbers', () => {
+		const { receive, client } = createHandlerContext({ num_labels: 10 })
+		receive('/eos/out/notify/fx/list/0/2', 1, 901)
+		receive('/eos/out/notify/fx/list/0/2', 2, 500)
+		receive('/eos/out/notify/sub/list/0/2', 3, 901)
+		expect(client.requestLabel.mock.calls).toEqual([['fx', 901]])
 	})
 
 	test('expands ranges and skips part-numbered targets', () => {

@@ -30,7 +30,7 @@ describe('feedbacks', () => {
 })
 
 describe('variables', () => {
-	const ids = getVariableDefinitions(5).map(({ variableId }) => variableId)
+	const ids = getVariableDefinitions({ num_labels: 5 }).map(({ variableId }) => variableId)
 
 	test('are all unique', () => {
 		expect(new Set(ids).size).toBe(ids.length)
@@ -46,6 +46,10 @@ describe('variables', () => {
 				'fp_label_5',
 				'cp_label_5',
 				'bp_label_5',
+				'sub_label_5',
+				'fx_label_5',
+				'fx_label_901',
+				'fx_label_918',
 			]),
 		)
 		expect(ids).not.toContain('group_label_6')
@@ -65,7 +69,7 @@ describe('presets', () => {
 	})
 
 	test('only show variables that exist', () => {
-		const ids = getVariableDefinitions(3).map(({ variableId }) => variableId)
+		const ids = getVariableDefinitions({ num_labels: 3 }).map(({ variableId }) => variableId)
 		const shown = presets.flatMap(({ style }) => [...style.text.matchAll(/\$\(([^:]+):([^)]+)\)/g)])
 		expect(shown.length).toBeGreaterThan(0)
 		for (const [, module, id] of shown) {

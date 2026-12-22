@@ -1,19 +1,19 @@
-const { LABEL_TYPES, PALETTE_TYPES } = require('../constants')
-const { labelsToPoll } = require('../config')
+const { LABEL_TYPES, OFTEN_UNNAMED_TYPES } = require('../constants')
+const { labelNumbers, range } = require('../state/label-numbers')
 
 const TYPES = LABEL_TYPES.join('|')
 
-// Palettes are often left unnamed. A space lets buttons tell those from ones that don't exist.
-const UNNAMED_PALETTE = ' '
+// A space lets buttons tell an unnamed target from one that doesn't exist.
+const UNNAMED = ' '
 
-/** Tracks the labels of groups, presets, macros and palettes. */
+/** Tracks the labels of groups, presets, macros, palettes, submasters and effects. */
 function registerLabels(router, { store, client, getConfig }) {
 	const setLabel = (type, number, label) => store.publish({ [`${type}_label_${number}`]: label })
 
 	router.on(
 		new RegExp(`^/eos/out/get/(${TYPES})/([\\d.]+)/list/[\\d.]+/[\\d.]+$`),
 		({ params: [type, number], values }) => {
-			const unnamed = PALETTE_TYPES.includes(type) ? UNNAMED_PALETTE : ''
+			const unnamed = OFTEN_UNNAMED_TYPES.includes(type) ? UNNAMED : ''
 			setLabel(type, number, values[2] || unnamed)
 		},
 	)
@@ -25,8 +25,9 @@ function registerLabels(router, { store, client, getConfig }) {
 
 	router.on(new RegExp(`^/eos/out/notify/(${TYPES})/list/[\\d.]+/[\\d.]+$`), ({ params: [type], values }) => {
 		// The first value is a sequence number. The rest are the targets that changed.
+		const followed = new Set(labelNumbers(type, getConfig()))
 		for (const number of changedTargets(values.slice(1))) {
-			if (number <= labelsToPoll(getConfig())) client.requestLabel(type, number)
+			if (followed.has(number)) client.requestLabel(type, number)
 		}
 	})
 }
@@ -36,7 +37,7 @@ function changedTargets(values) {
 	return values.flatMap((value) => {
 		const [first, last = first] = String(value).split('-').map(Number)
 		if (!Number.isInteger(first) || !Number.isInteger(last)) return []
-		return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => first + index)
+		return range(first, last)
 	})
 }
 

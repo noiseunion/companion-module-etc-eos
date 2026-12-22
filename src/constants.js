@@ -1,4 +1,5 @@
-const PALETTE_TYPES = ['ip', 'fp', 'cp', 'bp']
+// Named in Eos far less often than the others, so they need to be listed even without a label.
+const OFTEN_UNNAMED_TYPES = ['ip', 'fp', 'cp', 'bp', 'sub', 'fx']
 
 module.exports = {
 	EOS_PORT: 3032,
@@ -11,6 +12,9 @@ module.exports = {
 	WHEEL_CATEGORIES: [0, 1, 2, 3, 4, 5, 6],
 	WHEELS_PER_CATEGORY: 64,
 
-	PALETTE_TYPES,
-	LABEL_TYPES: ['group', 'preset', 'macro', ...PALETTE_TYPES],
+	OFTEN_UNNAMED_TYPES,
+	LABEL_TYPES: ['group', 'preset', 'macro', ...OFTEN_UNNAMED_TYPES],
+
+	// Eos keeps its built-in effects here, well above the numbers people use for their own.
+	BUILT_IN_EFFECTS: { first: 901, last: 918 },
 }

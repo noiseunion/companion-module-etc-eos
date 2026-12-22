@@ -55,6 +55,9 @@ describe('EosModule', () => {
 			'/eos/get/cp',
 			'/eos/get/bp',
 			'/eos/get/bp',
+			'/eos/get/sub',
+			'/eos/get/sub',
+			...Array(20).fill('/eos/get/fx'), // Two, plus the built-in ones.
 		])
 	})
 

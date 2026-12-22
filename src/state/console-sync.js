@@ -1,5 +1,5 @@
 const { LABEL_TYPES } = require('../constants')
-const { labelsToPoll } = require('../config')
+const { labelNumbers } = require('./label-numbers')
 
 /** Asks Eos for its current state. The answers arrive as ordinary messages. */
 class ConsoleSync {
@@ -28,9 +28,8 @@ class ConsoleSync {
 	}
 
 	requestLabels() {
-		const count = labelsToPoll(this.getConfig())
 		for (const type of LABEL_TYPES) {
-			for (let number = 1; number <= count; number++) {
+			for (const number of labelNumbers(type, this.getConfig())) {
 				this.client.requestLabel(type, number)
 			}
 		}
