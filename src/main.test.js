@@ -1,3 +1,4 @@
+const EventEmitter = require('events')
 const runEntrypoint = require('@companion-module/base').runEntrypoint
 const constants = require('./constants')
 
@@ -123,6 +124,28 @@ describe('ModuleInstance', () => {
 				cue_active_num: '',
 			})
 			expect(instance.checkFeedbacks).toHaveBeenCalledWith('active_cue')
+		})
+	})
+
+	describe('requestFullState', () => {
+		beforeEach(() => {
+			instance.config = { user_id: 1, num_labels: 30 }
+			instance.sendOsc = jest.fn()
+			instance.getLabelNames = jest.fn()
+		})
+
+		test('requests labels by default', () => {
+			instance.requestFullState()
+			expect(instance.getLabelNames).toHaveBeenCalledTimes(1)
+		})
+
+		test('does not request labels again when the active channel changes', () => {
+			instance.wheels = {}
+			instance.oscSocket = Object.assign(new EventEmitter(), { open: jest.fn(), socket: new EventEmitter() })
+			instance.setOscSocketListeners()
+			instance.oscSocket.emit('message', { address: '/eos/out/active/chan', args: [{ type: 's', value: '50  [100]' }] })
+			expect(instance.sendOsc).toHaveBeenCalledWith('/eos/reset', [], false)
+			expect(instance.getLabelNames).not.toHaveBeenCalled()
 		})
 	})
 })

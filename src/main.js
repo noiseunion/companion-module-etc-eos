@@ -443,14 +443,14 @@ class ModuleInstance extends InstanceBase {
 					// if channel changed, we need to get full set of wheel data
 					if (actChan != this.lastActChan) {
 						this.emptyEncVariables()
-						this.requestFullState()
+						this.requestFullState(false)
 						this.lastActChan = actChan
 					}
 				} else if (this.lastActChan != 0) {
 					// No channel active, clear out encoders, set lastActChan
 					// to zero so we don't keep looping on this. Initially set to -1
 					this.emptyEncVariables()
-					this.requestFullState()
+					this.requestFullState(false)
 					this.lastActChan = 0
 				}
 			} 
@@ -656,8 +656,9 @@ class ModuleInstance extends InstanceBase {
 
 	/**
 	 * Empties the state (variables/feedbacks) and requests the current state from the console.
+	 * Labels don't depend on the selected channel, and Eos notifies us when they change, so they can be skipped.
 	 */
-	requestFullState() {
+	requestFullState(includeLabels = true) {
 		this.emptyState()
 
 		// Request the current state of the console.
@@ -673,7 +674,7 @@ class ModuleInstance extends InstanceBase {
 
 		// Get xx groups worth of labels - issue the request here to get the values,
 		// they are caught in the on.message elsewhere
-		this.getLabelNames()
+		if (includeLabels) this.getLabelNames()
 	}
 
 	/**
