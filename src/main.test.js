@@ -147,5 +147,22 @@ describe('ModuleInstance', () => {
 			expect(instance.sendOsc).toHaveBeenCalledWith('/eos/reset', [], false)
 			expect(instance.getLabelNames).not.toHaveBeenCalled()
 		})
+
+		test('does not request labels again when the channel is deselected', () => {
+			instance.wheels = {}
+			instance.lastActChan = '50'
+			instance.oscSocket = Object.assign(new EventEmitter(), { open: jest.fn(), socket: new EventEmitter() })
+			instance.setOscSocketListeners()
+			instance.oscSocket.emit('message', { address: '/eos/out/active/chan', args: [{ type: 's', value: '' }] })
+			expect(instance.sendOsc).toHaveBeenCalledWith('/eos/reset', [], false)
+			expect(instance.getLabelNames).not.toHaveBeenCalled()
+		})
+
+		test('requests labels when a show is loaded', () => {
+			instance.oscSocket = Object.assign(new EventEmitter(), { open: jest.fn(), socket: new EventEmitter() })
+			instance.setOscSocketListeners()
+			instance.oscSocket.emit('message', { address: '/eos/out/event/show/loaded', args: [] })
+			expect(instance.getLabelNames).toHaveBeenCalledTimes(1)
+		})
 	})
 })
