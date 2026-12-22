@@ -10,3 +10,4 @@ DEBUG-*
 /.yarn
 .yarn/install-state.gz
 .vscode/
+coverage/

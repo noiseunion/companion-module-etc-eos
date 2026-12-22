@@ -1,6 +1,13 @@
-exports.WHEELS_PER_CAT = 64,
-exports.DEFAULT_NUM_LABELS = 30,
-exports.NUM_SOFTKEYS = 12,
-exports.EOS_PORT = 3032,
-exports.EOS_PORT_SLIP = 3037;
-exports.LABEL_NAMES = ['group', 'preset', 'macro'];
+module.exports = {
+	EOS_PORT: 3032,
+	EOS_PORT_SLIP: 3037,
+
+	DEFAULT_NUM_LABELS: 30,
+	NUM_SOFTKEYS: 12,
+
+	// Eos sorts encoder wheels into categories 0 to 6.
+	WHEEL_CATEGORIES: [0, 1, 2, 3, 4, 5, 6],
+	WHEELS_PER_CATEGORY: 64,
+
+	LABEL_TYPES: ['group', 'preset', 'macro'],
+}

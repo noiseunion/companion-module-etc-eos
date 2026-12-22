@@ -1,2 +1,6 @@
 package.json
 /LICENSE.md
+.yarn/
+pkg/
+coverage/
+yarn.lock

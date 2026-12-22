@@ -29,10 +29,6 @@
 	},
 	"legacyIds": [],
 	"manufacturer": "ETC",
-	"products": [
-		"EOS"
-	],
-	"keywords": [
-		"Lighting"
-	]
+	"products": ["EOS"],
+	"keywords": ["Lighting"]
 }

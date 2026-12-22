@@ -1,14 +1,9 @@
-// These are the definitions of encoder wheel parameters
-//
-// The key is the value returned by EOS when the param is updated
-// the value is the base name of the encoder variable, which will
-// have both {value}_stringval and {value}_floatval variables created.
-//
-// NOTE: key is lower case
-//
-const constants = require('./constants.js')
-
-const ParamMap = {
+/**
+ * Wheels that get their own variables, because wheel numbers change with the selected fixture.
+ *
+ * Each key is the name Eos gives the wheel. Each value is the base of its `_stringval` and `_floatval` variables.
+ */
+const WHEEL_PARAMETERS = {
 	intens: 'enc_intensity',
 	'background intensity': 'enc_background_intensity',
 	zoom: 'enc_zoom',
@@ -101,7 +96,6 @@ const ParamMap = {
 	'effect macros': 'enc_effect_macros',
 	'form mspeed': 'enc_form_mspeed',
 	tint: 'enc_tint',
-	'color temperature': 'enc_color_temperature',
 	'color mix mode 2': 'enc_color_mix_mode_2',
 	'color crossfade': 'enc_color_crossfade',
 	'CIE X': 'enc_cie_x',
@@ -122,4 +116,13 @@ const ParamMap = {
 	'CIE Y 8': 'enc_cie_y_8',
 }
 
-module.exports = { ParamMap }
+const VARIABLES_BY_NAME = new Map(
+	Object.entries(WHEEL_PARAMETERS).map(([label, variable]) => [label.toLowerCase(), variable]),
+)
+
+/** The variable base for a wheel, or undefined if it doesn't have its own. Ignores case, as Eos isn't consistent. */
+function variableForWheel(label) {
+	return VARIABLES_BY_NAME.get(label.toLowerCase())
+}
+
+module.exports = { WHEEL_PARAMETERS, variableForWheel }
