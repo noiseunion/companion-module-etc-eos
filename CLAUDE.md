@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+A Bitfocus Companion module that controls ETC Eos lighting consoles over OSC. This is noiseunion's restructured fork of [bitfocus/companion-module-etc-eos](https://github.com/bitfocus/companion-module-etc-eos), based on 2.3.0.
+
+The layout and commands are in @README.md, and the rules for changes are in @CONTRIBUTING.md. Follow both.
+
+## Commands
+
+- `yarn check` runs everything CI does except packaging. Run it before calling a change done.
+- `yarn jest test/handlers/labels.test.js` runs one file. Add `-t "name"` for one test.
+- `yarn package` builds the `.tgz`. Run it after changing dependencies or `src/main.js`, since tests don't cover bundling.
+
+Use the Yarn version in `package.json`, through Corepack. Don't use npm to install, and commit `yarn.lock` with any dependency change.
+
+## Conventions
+
+- Plain JavaScript with CommonJS `require`. There's no TypeScript or build step before `yarn package`.
+- `src/main.js` only registers the module. Don't put anything else there, or import it in tests.
+- State goes through `StateStore`: `publish()` for values that are also variables, `set()` for the rest.
+- Delays go through `Timers`, so they're cancelled when the module shuts down.
+- Message handlers get `{ address, params, values }`. `params` are regex captures, so they're always strings.
+
+## Eos behavior to know about
+
+- Port 3032 puts a length before each packet, and port 3037 uses SLIP. The `osc` package only supports SLIP over TCP, so `src/osc/framing.js` handles both. Don't replace it with `osc.TCPSocketPort`.
+- Eos sends encoder wheels one at a time, without saying how many are coming. `handlers/wheels.js` waits for a pause before grouping them.
+- Wheel numbers change with the selected fixture. Use the wheel's name, not its number.
+- Wheel names vary in case and spelling between fixtures.
+- Asking for a target that doesn't exist gets a reply without `/list/` in the address.
+- Labels don't depend on the selected channel, and Eos sends a notice when one changes. Don't request them again on channel changes.
+- Command line errors arrive as text in the command line, written as either `Error:` or `Error :`.
+
+## Watch out for
+
+- IDs for actions, feedbacks, variables, options and settings are a public API. See CONTRIBUTING.md.
+- Cue labels start with a space (`' Drums'`). That matches 2.3.0, so leave it unless asked.
+- A new `net.Socket` reports `readyState` as `open` before it connects, so don't use it to check for a connection.
+- Don't force `ajv` to version 8 with `resolutions`. ESLint needs version 6 and stops working.
+- `version` in `companion/manifest.json` stays `0.0.0`. The build fills it in from `package.json`.
+- Never send actions to a real console unless asked. It may be running a show.
