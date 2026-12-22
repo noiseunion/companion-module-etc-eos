@@ -2,13 +2,34 @@ const { createHandlerContext } = require('../support/handler-context')
 const { changedTargets } = require('../../src/handlers/labels')
 
 describe('labels', () => {
-	test.each(['group', 'preset', 'macro'])('tracks %s labels', (type) => {
+	test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp'])('tracks %s labels', (type) => {
 		const { receive, variables } = createHandlerContext()
 		receive(`/eos/out/get/${type}/3/list/0/5`, 0, 'uid', 'Front')
 		expect(variables).toEqual({ [`${type}_label_3`]: 'Front' })
 
 		receive(`/eos/out/get/${type}/3`)
 		expect(variables).toEqual({ [`${type}_label_3`]: '' })
+	})
+
+	test('tells an unnamed palette from one that does not exist', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/get/cp/4/list/0/5', 0, 'uid', '')
+		expect(variables.cp_label_4).toBe(' ')
+		receive('/eos/out/get/cp/4')
+		expect(variables.cp_label_4).toBe('')
+	})
+
+	test('leaves other unnamed targets blank', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/get/group/4/list/0/5', 0, 'uid', '')
+		expect(variables.group_label_4).toBe('')
+	})
+
+	test('ignores the channel lists that come with palettes', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/get/cp/4/channels/list/0/3', 0, 'uid', '1-5')
+		receive('/eos/out/get/cp/4/byType/list/0/2', 0, 'uid')
+		expect(variables).toEqual({})
 	})
 
 	test('requests changed labels again, up to the limit', () => {

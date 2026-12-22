@@ -37,7 +37,17 @@ describe('variables', () => {
 	})
 
 	test('define as many labels as are polled', () => {
-		expect(ids).toEqual(expect.arrayContaining(['group_label_5', 'preset_label_5', 'macro_label_5']))
+		expect(ids).toEqual(
+			expect.arrayContaining([
+				'group_label_5',
+				'preset_label_5',
+				'macro_label_5',
+				'ip_label_5',
+				'fp_label_5',
+				'cp_label_5',
+				'bp_label_5',
+			]),
+		)
 		expect(ids).not.toContain('group_label_6')
 	})
 })

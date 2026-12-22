@@ -1,15 +1,22 @@
-const { LABEL_TYPES } = require('../constants')
+const { LABEL_TYPES, PALETTE_TYPES } = require('../constants')
 const { labelsToPoll } = require('../config')
 
 const TYPES = LABEL_TYPES.join('|')
 
-/** Tracks the labels of groups, presets and macros. */
+// Palettes are often left unnamed. A space lets buttons tell those from ones that don't exist.
+const UNNAMED_PALETTE = ' '
+
+/** Tracks the labels of groups, presets, macros and palettes. */
 function registerLabels(router, { store, client, getConfig }) {
 	const setLabel = (type, number, label) => store.publish({ [`${type}_label_${number}`]: label })
 
-	router.on(new RegExp(`^/eos/out/get/(${TYPES})/([\\d.]+)/list/[\\d.]+/[\\d.]+$`), ({ params, values }) => {
-		setLabel(...params, values[2] || '')
-	})
+	router.on(
+		new RegExp(`^/eos/out/get/(${TYPES})/([\\d.]+)/list/[\\d.]+/[\\d.]+$`),
+		({ params: [type, number], values }) => {
+			const unnamed = PALETTE_TYPES.includes(type) ? UNNAMED_PALETTE : ''
+			setLabel(type, number, values[2] || unnamed)
+		},
+	)
 
 	// Eos answers without a list when the target doesn't exist.
 	router.on(new RegExp(`^/eos/out/get/(${TYPES})/([\\d.]+)$`), ({ params: [type, number] }) =>

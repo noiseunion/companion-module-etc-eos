@@ -47,6 +47,14 @@ describe('EosModule', () => {
 			'/eos/get/preset',
 			'/eos/get/macro',
 			'/eos/get/macro',
+			'/eos/get/ip',
+			'/eos/get/ip',
+			'/eos/get/fp',
+			'/eos/get/fp',
+			'/eos/get/cp',
+			'/eos/get/cp',
+			'/eos/get/bp',
+			'/eos/get/bp',
 		])
 	})
 
@@ -68,6 +76,18 @@ describe('EosModule', () => {
 
 		eos().say('/eos/out/active/chan', '51')
 		expect(instance.variables).toMatchObject({ cat2_wheel_count: '', enc_pan_stringval: '' })
+	})
+
+	test('does not request labels again when the channel changes', () => {
+		eos().received = []
+		eos().say('/eos/out/active/chan', '51')
+		expect(eos().addresses()).toEqual(['/eos/reset', '/eos/user', '/eos/subscribe', '/eos/get/version'])
+	})
+
+	test('requests labels again when a show is loaded', () => {
+		eos().received = []
+		eos().say('/eos/out/event/show/loaded')
+		expect(eos().received).toContainEqual({ address: '/eos/get/cp', args: [{ type: 'i', value: 2 }] })
 	})
 
 	test('keeps known values when only the label count changes', async () => {

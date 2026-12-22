@@ -10,7 +10,14 @@ class ConsoleSync {
 		this.onReset = onReset
 	}
 
+	/** Requests everything. For a new connection, or a different show. */
 	start() {
+		this.refresh()
+		this.requestLabels()
+	}
+
+	/** Requests everything but labels, which don't depend on the selected channel. Eos tells us when they change. */
+	refresh() {
 		this.store.reset()
 		this.onReset()
 
@@ -18,7 +25,6 @@ class ConsoleSync {
 		this.client.useUser(this.getConfig().user_id)
 		this.client.subscribe()
 		this.client.requestVersion()
-		this.requestLabels()
 	}
 
 	requestLabels() {

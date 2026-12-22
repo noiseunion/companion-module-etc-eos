@@ -1,3 +1,5 @@
+const PALETTE_TYPES = ['ip', 'fp', 'cp', 'bp']
+
 module.exports = {
 	EOS_PORT: 3032,
 	EOS_PORT_SLIP: 3037,
@@ -9,5 +11,6 @@ module.exports = {
 	WHEEL_CATEGORIES: [0, 1, 2, 3, 4, 5, 6],
 	WHEELS_PER_CATEGORY: 64,
 
-	LABEL_TYPES: ['group', 'preset', 'macro'],
+	PALETTE_TYPES,
+	LABEL_TYPES: ['group', 'preset', 'macro', ...PALETTE_TYPES],
 }

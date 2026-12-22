@@ -140,7 +140,7 @@ class EosModule extends InstanceBase {
 		this.timers.cancel('wheels')
 		this.wheels.clear()
 		this.store.publish(blankEncoderValues())
-		this.sync.start()
+		this.sync.refresh()
 	}
 }
 
