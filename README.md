@@ -6,6 +6,8 @@ See [HELP.md](./companion/HELP.md) for how to use it, and [LICENSE](./LICENSE).
 
 ## Development
 
+See [CONTRIBUTING.md](./CONTRIBUTING.md) before sending a change.
+
 Needs Node.js 22 or later, and [Corepack](https://github.com/nodejs/corepack) for Yarn.
 
 | Command              | What it does                                              |
