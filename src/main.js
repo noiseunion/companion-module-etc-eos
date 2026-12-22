@@ -289,10 +289,10 @@ class ModuleInstance extends InstanceBase {
 		const softkey = /^\/eos\/out\/softkey\/(\d+)$/
 		const cmd = /^\/eos\/out\/user\/(\d+)\/cmd$/
 		const chan = '/eos/out/active/chan'
-		const groupNull = /^\/eos\/out\/get\/group\/([\d\.]+)$/
+		const labelNull = /^\/eos\/out\/get\/(group|preset|macro|ip|fp|cp|bp)\/([\d\.]+)$/
 		const colorhs = '/eos/out/color/hs'
-		const labels = /^\/eos\/out\/get\/(group|preset|macro)\/([\d\.]+)\/list\/([\d\.]+)\/([\d\.]+)$/
-		const labelsUpdated = /^\/eos\/out\/notify\/(group|preset|macro)\/list\/([\d\.]+)\/([\d\.]+)$/
+		const labels = /^\/eos\/out\/get\/(group|preset|macro|ip|fp|cp|bp)\/([\d\.]+)\/list\/([\d\.]+)\/([\d\.]+)$/
+		const labelsUpdated = /^\/eos\/out\/notify\/(group|preset|macro|ip|fp|cp|bp)\/list\/([\d\.]+)\/([\d\.]+)$/
 		const macro = /^\/eos\/out\/event\/macro\/(\d+)$/
 
 		// Maybe for later
@@ -471,6 +471,10 @@ class ModuleInstance extends InstanceBase {
 				this.log('info', `Eos: Capture group info: ${JSON.stringify(message)}`)
 				this.log('info', `Eos: Captured value for ${label_type} ${label_num} (${label_type}_label_${label_num}): ${message.args[2].value}`)
 				let label_string = message.args[2].value || ''
+				// Palettes are often left unnamed; use a space so they can be told apart from ones that don't exist.
+				if (!label_string && ['ip', 'fp', 'cp', 'bp'].includes(label_type)) {
+					label_string = ' '
+				}
 				if (label_string) {
 					this.setInstanceStates(
 						{
@@ -479,11 +483,12 @@ class ModuleInstance extends InstanceBase {
 						true
 					)
 				}
-			} else if ((matches = message.address.match(groupNull))) {
-				let group_num = matches[1]
+			} else if ((matches = message.address.match(labelNull))) {
+				let label_type = matches[1]
+				let label_num = matches[2]
 				this.setInstanceStates(
 					{
-						[`group_label_${group_num}`]: '',
+						[`${label_type}_label_${label_num}`]: '',
 					},
 					true
 				)

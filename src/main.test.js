@@ -1,3 +1,4 @@
+const EventEmitter = require('events')
 const runEntrypoint = require('@companion-module/base').runEntrypoint
 const constants = require('./constants')
 
@@ -123,6 +124,46 @@ describe('ModuleInstance', () => {
 				cue_active_num: '',
 			})
 			expect(instance.checkFeedbacks).toHaveBeenCalledWith('active_cue')
+		})
+	})
+
+	describe('label messages', () => {
+		const uid = { type: 's', value: '00000000-0000-0000-0000-000000000000' }
+		const labelArgs = (label) => [{ type: 'i', value: 0 }, uid, { type: 's', value: label }]
+
+		beforeEach(() => {
+			instance.config = { num_labels: 30 }
+			instance.log = jest.fn()
+			instance.sendOsc = jest.fn()
+			instance.oscSocket = Object.assign(new EventEmitter(), { open: jest.fn(), socket: new EventEmitter() })
+			instance.setOscSocketListeners()
+		})
+
+		test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp'])('polls, stores and clears %s labels', (type) => {
+			instance.getLabelNames()
+			expect(instance.sendOsc).toHaveBeenCalledWith(`/eos/get/${type}`, [{ type: 'i', value: 30 }], false)
+
+			instance.oscSocket.emit('message', { address: `/eos/out/get/${type}/3/list/0/5`, args: labelArgs('Test') })
+			expect(instance.setVariableValues).toHaveBeenLastCalledWith({ [`${type}_label_3`]: 'Test' })
+
+			instance.oscSocket.emit('message', { address: `/eos/out/get/${type}/3`, args: [] })
+			expect(instance.setVariableValues).toHaveBeenLastCalledWith({ [`${type}_label_3`]: '' })
+		})
+
+		test('requests a palette label again when Eos reports a change', () => {
+			instance.oscSocket.emit('message', {
+				address: '/eos/out/notify/cp/list/0/2',
+				args: [
+					{ type: 'i', value: 1 },
+					{ type: 'i', value: 3 },
+				],
+			})
+			expect(instance.sendOsc).toHaveBeenCalledWith('/eos/get/cp', [{ type: 'i', value: 3 }], false)
+		})
+
+		test('reports an unnamed palette as a space', () => {
+			instance.oscSocket.emit('message', { address: '/eos/out/get/fp/4/list/0/5', args: labelArgs('') })
+			expect(instance.setVariableValues).toHaveBeenLastCalledWith({ fp_label_4: ' ' })
 		})
 	})
 })
