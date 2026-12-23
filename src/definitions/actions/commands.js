@@ -52,8 +52,8 @@ function commandActions(client) {
 				textOption('osc_args', 'Arguments', { default: '1 "test" 2.5' }),
 			],
 			callback: async ({ options }, context) => {
-				const path = await context.parseVariablesInString(options.osc_path)
-				const args = await context.parseVariablesInString(options.osc_args)
+				const path = await context.parseVariablesInString(options.osc_path || '')
+				const args = await context.parseVariablesInString(options.osc_args || '')
 				client.send(path, parseArguments(args))
 			},
 		},

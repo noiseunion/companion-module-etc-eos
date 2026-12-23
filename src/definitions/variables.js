@@ -82,7 +82,7 @@ function directSelectVariables(banks) {
  * @param targets  What's in the show. Labels only have a variable while their target exists.
  * @param directSelectBanks  The open banks, as [bank, count] pairs.
  */
-function getVariableDefinitions(config, targets = [], directSelectBanks = []) {
+function getVariableDefinitions(config, targets, directSelectBanks) {
 	return [
 		...CUE_VARIABLES,
 		...CONSOLE_VARIABLES,

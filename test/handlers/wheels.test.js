@@ -16,6 +16,14 @@ describe('wheels', () => {
 		expect(variables.enc_cie_x_stringval).toBe('0.31')
 	})
 
+	test('still groups a wheel that has no variables of its own', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/active/wheel/1', 'Confetti [5]', 5, 5)
+		expect(variables).toEqual({})
+		jest.advanceTimersByTime(100)
+		expect(variables).toMatchObject({ cat5_wheel_1_label: 'Confetti', cat5_wheel_1_stringval: '5' })
+	})
+
 	test('groups wheels once they stop arriving', () => {
 		const { receive, variables } = createHandlerContext()
 		receive('/eos/out/active/wheel/1', 'Pan [10]', 2, 10)

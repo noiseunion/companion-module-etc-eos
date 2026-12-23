@@ -30,7 +30,7 @@ describe('feedbacks', () => {
 })
 
 describe('variables', () => {
-	const idsFor = (config, targets) => getVariableDefinitions(config, targets).map(({ variableId }) => variableId)
+	const idsFor = (config, targets) => getVariableDefinitions(config, targets, []).map(({ variableId }) => variableId)
 
 	test('are all unique', () => {
 		const ids = idsFor({ sub_levels: true }, [{ type: 'sub', number: '1' }])
@@ -60,7 +60,7 @@ describe('presets', () => {
 
 	test('only show variables that exist', () => {
 		const targets = ['1', '20'].map((number) => ({ type: 'macro', number }))
-		const ids = getVariableDefinitions({}, targets).map(({ variableId }) => variableId)
+		const ids = getVariableDefinitions({}, targets, []).map(({ variableId }) => variableId)
 		const shown = presets.flatMap(({ style }) => [...style.text.matchAll(/\$\(([^:]+):([^)]+)\)/g)])
 		expect(shown.length).toBeGreaterThan(0)
 		for (const [, module, id] of shown) {

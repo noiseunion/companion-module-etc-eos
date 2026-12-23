@@ -39,6 +39,23 @@ describe('DirectSelects', () => {
 		expect(variables).toMatchObject({ ds_1_name: 'Color Palettes', ds_1_page: '12' })
 	})
 
+	test('shows a title as it is when it has no page number', () => {
+		const { directSelects, receive, variables } = createHandlerContext()
+		directSelects.open(1, groups)
+		receive('/eos/out/ds/1', 'Groups')
+		expect(variables).toMatchObject({ ds_1_name: 'Groups', ds_1_page: '' })
+	})
+
+	test('blanks whatever Eos leaves out', () => {
+		const { directSelects, receive, variables } = createHandlerContext()
+		directSelects.open(1, groups)
+		receive('/eos/out/ds/1/1', 'Jets [3]', '3')
+		receive('/eos/out/ds/1', 'Groups [1]')
+		receive('/eos/out/ds/1/1')
+		receive('/eos/out/ds/1')
+		expect(variables).toMatchObject({ ds_1_1_label: '', ds_1_1_number: '', ds_1_name: '', ds_1_page: '' })
+	})
+
 	test('clears the old buttons while waiting for new ones', () => {
 		const { directSelects, receive, variables } = createHandlerContext()
 		directSelects.open(1, groups)

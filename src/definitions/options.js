@@ -1,7 +1,7 @@
 const { Regex } = require('@companion-module/base')
 
 /** A text option that accepts variables. */
-function textOption(id, label, overrides = {}) {
+function textOption(id, label, overrides) {
 	return { id, type: 'textinput', label, default: '1', useVariables: true, ...overrides }
 }
 
