@@ -4,3 +4,4 @@ package.json
 pkg/
 coverage/
 yarn.lock
+docs/reference.md

@@ -9,6 +9,7 @@
 		"test": "jest",
 		"test:coverage": "jest --coverage",
 		"check": "yarn lint && yarn format:check && yarn test:coverage",
+		"docs": "node scripts/reference.js",
 		"package": "companion-module-build"
 	},
 	"license": "MIT",

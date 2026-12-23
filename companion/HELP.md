@@ -64,9 +64,10 @@ While it's not practical to create specific actions for every possible command a
 | Key: Blackout                  | Toggles the **Blackout** button.                                                                                                                                                                                                                                                                                                   |
 | Key: Go                        | Runs the next cue in the current list.<br />This is the same as pressing the **Go** button on your console.                                                                                                                                                                                                                        |
 | Key: Stop/Back                 | Press once to stop the current cue (if it's running), and again to move back to the previous cue in the list.<br />This is the same as pressing the **Stop/Back** button on your console.                                                                                                                                          |
-| Run Cue                        | Runs a specific cue in a cue list.                                                                                                                                                                                                                                                                                                 |
-| Run Macro                      | Runs a specific macro.                                                                                                                                                                                                                                                                                                             |
-| Press Key                      | Presses one of the console's keys. A full list of keys can be found in the latest [Eos Family Operations Manual](https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737500523) (links to v2.9.1); do a search for `Eos OSC Keys` (use the value from the first column).                                                   |
+| Key: Run Cue                   | Runs a specific cue in a cue list.                                                                                                                                                                                                                                                                                                 |
+| Key: Run Macro                 | Runs a specific macro.                                                                                                                                                                                                                                                                                                             |
+| Key: Press Key                 | Presses one of the console's keys. A full list of keys can be found in the latest [Eos Family Operations Manual](https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737500523) (links to v2.9.1); do a search for `Eos OSC Keys` (use the value from the first column).                                                   |
+| Softkey                        | Presses one of Eos's soft keys. 1 to 6 are the ones showing, and 7 to 12 are behind {More SK}. The `softkey_label_` variables say what each one does right now.                                                                                                                                                                    |
 | Channel Intensity              | Sets a channel's intensity to a percentage, or to a keyword: `out`, `full`, `min`, `max`.                                                                                                                                                                                                                                          |
 | Group Intensity                | Sets a group's intensity to a percentage, or to a keyword: `out`, `full`, `min`, `max`.                                                                                                                                                                                                                                            |
 | Submaster Intensity            | Sets a submaster's intensity to a percentage, or to a keyword: `out`, `full`, `min`, `max`.                                                                                                                                                                                                                                        |
@@ -86,36 +87,43 @@ Note: `\n` is used to put a new line in the button's text. It's unrelated to usi
 
 A list of the available variables is listed on the module's config page, and is also available below:
 
-| Variable                           | Description                         | Example value               |
-| ---------------------------------- | ----------------------------------- | --------------------------- |
-| $(etc-eos:cue_active_list)         | The active cue list number          | 1                           |
-| $(etc-eos:cue_active_num)          | The active cue number               | 30                          |
-| $(etc-eos:cue_active_label)        | The active cue label                | Intermission                |
-| $(etc-eos:cue_active_duration)     | The active cue duration in seconds  | 3.0                         |
-| $(etc-eos:cue_active_intensity)    | The active cue intensity percent    | 100%                        |
-| $(etc-eos:cue_active_timecode)     | The active cue timecode             | 00:01:30:12                 |
-| $(etc-eos:cue_pending_list)        | The pending cue list number         | 1                           |
-| $(etc-eos:cue_pending_num)         | The pending cue number              | 40                          |
-| $(etc-eos:cue_pending_label)       | The pending cue label               | Act 3                       |
-| $(etc-eos:cue_pending_duration)    | The pending cue duration in seconds | 3.0                         |
-| $(etc-eos:cue_pending_timecode)    | The pending cue timecode            | 00:02:05:00                 |
-| $(etc-eos:show_name)               | The name of the show                | My show                     |
-| $(etc-eos:eos_version)             | The Eos software version            | 3.3.0.273                   |
-| $(etc-eos:fixture_library_version) | The fixture library version         | 3.3.0.102                   |
-| $(etc-eos:gel_swatch_type)         | The gel swatch type                 | 0                           |
-| $(etc-eos:cmd)                     | The command line for the user       | LIVE: Cue 20 : Sub 1 @ 60 # |
-| $(etc-eos:softkey_label_1)         | Soft key 1's label                  | Attributes                  |
-| $(etc-eos:softkey_label_2)         | Soft key 2's label                  | Fw/Hg                       |
-| $(etc-eos:softkey_label_3)         | Soft key 3's label                  | AutoMark Off                |
-| $(etc-eos:softkey_label_4)         | Soft key 4's label                  | Link/Loop                   |
-| $(etc-eos:softkey_label_5)         | Soft key 5's label                  | Execute                     |
-| $(etc-eos:softkey_label_6)         | Soft key 6's label                  |                             |
-| $(etc-eos:softkey_label_7)         | Soft key 7's label                  |                             |
-| $(etc-eos:softkey_label_8)         | Soft key 8's label                  |                             |
-| $(etc-eos:softkey_label_9)         | Soft key 9's label                  |                             |
-| $(etc-eos:softkey_label_10)        | Soft key 10's label                 |                             |
-| $(etc-eos:softkey_label_11)        | Soft key 11's label                 | Offset                      |
-| $(etc-eos:softkey_label_12)        | Soft key 12's label                 | AutoBlk Clean               |
+| Variable                           | Description                          | Example value               |
+| ---------------------------------- | ------------------------------------ | --------------------------- |
+| $(etc-eos:cue_active_list)         | The active cue list number           | 1                           |
+| $(etc-eos:cue_active_num)          | The active cue number                | 30                          |
+| $(etc-eos:cue_active_label)        | The active cue label                 | Intermission                |
+| $(etc-eos:cue_active_duration)     | The active cue duration in seconds   | 3.0                         |
+| $(etc-eos:cue_active_intensity)    | The active cue intensity percent     | 100%                        |
+| $(etc-eos:cue_active_timecode)     | The active cue timecode              | 00:01:30:12                 |
+| $(etc-eos:cue_pending_list)        | The pending cue list number          | 1                           |
+| $(etc-eos:cue_pending_num)         | The pending cue number               | 40                          |
+| $(etc-eos:cue_pending_label)       | The pending cue label                | Act 3                       |
+| $(etc-eos:cue_pending_duration)    | The pending cue duration in seconds  | 3.0                         |
+| $(etc-eos:cue_pending_timecode)    | The pending cue timecode             | 00:02:05:00                 |
+| $(etc-eos:cue_previous_list)       | The previous cue list number         | 1                           |
+| $(etc-eos:cue_previous_num)        | The previous cue number              | 20                          |
+| $(etc-eos:cue_previous_label)      | The previous cue label               | Act 2                       |
+| $(etc-eos:cue_previous_duration)   | The previous cue duration in seconds | 3.0                         |
+| $(etc-eos:cue_previous_timecode)   | The previous cue timecode            | 00:01:10:00                 |
+| $(etc-eos:macro_fired)             | The macro that's firing now          | 5                           |
+| $(etc-eos:last_macro)              | The last macro that fired            | 5                           |
+| $(etc-eos:show_name)               | The name of the show                 | My show                     |
+| $(etc-eos:eos_version)             | The Eos software version             | 3.3.0.273                   |
+| $(etc-eos:fixture_library_version) | The fixture library version          | 3.3.0.102                   |
+| $(etc-eos:gel_swatch_type)         | The gel swatch type                  | 0                           |
+| $(etc-eos:cmd)                     | The command line for the user        | LIVE: Cue 20 : Sub 1 @ 60 # |
+| $(etc-eos:softkey_label_1)         | Soft key 1's label                   | Attributes                  |
+| $(etc-eos:softkey_label_2)         | Soft key 2's label                   | Fw/Hg                       |
+| $(etc-eos:softkey_label_3)         | Soft key 3's label                   | AutoMark Off                |
+| $(etc-eos:softkey_label_4)         | Soft key 4's label                   | Link/Loop                   |
+| $(etc-eos:softkey_label_5)         | Soft key 5's label                   | Execute                     |
+| $(etc-eos:softkey_label_6)         | Soft key 6's label                   |                             |
+| $(etc-eos:softkey_label_7)         | Soft key 7's label                   |                             |
+| $(etc-eos:softkey_label_8)         | Soft key 8's label                   |                             |
+| $(etc-eos:softkey_label_9)         | Soft key 9's label                   |                             |
+| $(etc-eos:softkey_label_10)        | Soft key 10's label                  |                             |
+| $(etc-eos:softkey_label_11)        | Soft key 11's label                  | Offset                      |
+| $(etc-eos:softkey_label_12)        | Soft key 12's label                  | AutoBlk Clean               |
 
 _Soft keys 7-12 are the alternates available when you toggle the {More SK} button._
 
@@ -173,6 +181,7 @@ enc_color_mix_mspeed
 enc_ctc
 enc_shutter_strobe
 enc_saturation
+enc_saturationv2
 enc_diffusion
 enc_diffusion_2
 enc_edge_distance
@@ -271,20 +280,22 @@ To allow the use of buttons to select groups, and capture the group label for us
 
 Each group in the show has one, named after its number: `group_label_1`, or `group_label_7.5`. It goes away when the group is deleted.
 
-## Palette, submaster and effect labels
+## Other labels
 
 These work the same way:
 
-| Variable    | Description              |
-| ----------- | ------------------------ |
-| ip_label_X  | Intensity palette labels |
-| fp_label_X  | Focus palette labels     |
-| cp_label_X  | Color palette labels     |
-| bp_label_X  | Beam palette labels      |
-| sub_label_X | Submaster labels         |
-| fx_label_X  | Effect labels            |
+| Variable       | Description              |
+| -------------- | ------------------------ |
+| ip_label_X     | Intensity palette labels |
+| fp_label_X     | Focus palette labels     |
+| cp_label_X     | Color palette labels     |
+| bp_label_X     | Beam palette labels      |
+| sub_label_X    | Submaster labels         |
+| fx_label_X     | Effect labels            |
+| preset_label_X | Preset labels            |
+| macro_label_X  | Macro labels             |
 
-One with no label shows as a single space. The effects that come with Eos, from 901 to 918, are included.
+A palette, submaster or effect with no label shows as a single space. The effects that come with Eos, from 901 to 918, are included.
 
 ## Direct selects
 
@@ -305,6 +316,25 @@ A bank is one set of buttons. Opening something else in the same bank replaces w
 
 Both are empty for a button with nothing on it. The label alone is empty for something without a label. The variables exist once you've opened the bank.
 
+## Encoders on dials
+
+To turn an encoder with a dial, use **Custom Command (OSC) with args** on its rotate actions. For the first encoder in the Color category:
+
+- **OSC Path**: `/eos/wheel/coarse/$(etc-eos:cat3_wheel_1_oscname)`
+- **Arguments**: `1.0` to turn right, and `-1.0` to turn left. Use a bigger number to move faster.
+
+Show `cat3_wheel_1_label` and `cat3_wheel_1_stringval` above it.
+
+## Cue timecode
+
+`cue_active_timecode`, `cue_pending_timecode` and `cue_previous_timecode` hold the time saved on each cue, as hours, minutes, seconds and frames. They're empty for a cue without one. They aren't a running clock, because Eos doesn't send that.
+
+In Eos, timecode belongs to an event list. Link it to the cue list first, then give each cue a time. These work as a **Custom Command**:
+
+- `Cue 1 / Timecode 1` links cue list 1 to event list 1.
+- `Cue 5 Timecode 3015` sets cue 5 to 30 seconds and 15 frames.
+- `Cue 5 Timecode` clears it.
+
 ## Submaster levels
 
 With **Track submaster levels** turned on, `sub_level_X` holds each submaster's level as a percentage from 0 to 100, ready for a gauge on a button. A submaster needs to be on one of the first 100 faders in Eos. Otherwise its level is empty, because Eos only reports levels for faders.
@@ -313,12 +343,14 @@ With **Track submaster levels** turned on, `sub_level_X` holds each submaster's 
 
 ## Feedbacks
 
-Feedbacks let a button's style change when something happens. There are three feedbacks available:
+Feedbacks let a button's style change when something happens. These are available:
 
 | Feedback                           | Description                                                                                                                                              |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | When cue is pending                | Changes the button's foreground and background color when the cue that's pending on the console matches the one entered in the `Cue List/Number` fields. |
 | When cue is active                 | Changes the button's foreground and background color when the cue that's active the console matches the one entered in the `Cue List/Number` fields.     |
+| When cue is the previous cue       | Changes the button's foreground and background color when the cue before the active one matches the one entered in the `Cue List/Number` fields.         |
+| When macro is firing               | Changes the button's foreground and background color while the macro entered in the `Macro ID` field is running.                                         |
 | When connection to console changes | Changes the button's foreground and background color when Companion's connection to the Eos console changes (connected or disconnected).                 |
 
 _Note: ETC Element consoles only have a single cue list: `1`._
@@ -332,6 +364,7 @@ Presets help you quickly configure new buttons. There are several presets availa
 | Cues     | Cue #                      | Runs the cue number. Adds feedback to show whether this cue is active or is pending. _Don't forget to change the cue number in the feedbacks too!_ |
 | Cues     | Go [CUE] [INTENSITY%]      | The same as the "Go" button on your console. Also shows the pending cue number and the cue's intensity as the button's text.                       |
 | Cues     | Stop/Back                  | The same as the "Stop/Back" button on your console.                                                                                                |
+| Macros   | Macro #                    | Runs a macro, and turns green while it's running. There's one for each macro in the show.                                                          |
 | Status   | [CURRENT CUE NUMBER/LABEL] | _No action when pressed._ Shows the number and label of the current cue.                                                                           |
 | Status   | [SHOW NAME]                | _No action when pressed._ Shows the name of the loaded show.                                                                                       |
 | Status   | [COMMAND LINE]             | _No action when pressed._ Shows the command line for the user (set in the module's config).                                                        |
@@ -364,3 +397,35 @@ You can use these properties to create actions on different buttons and piece to
 | `Group 1 at out`              | Group 1 intensity to 0%.                          |
 | `Chan 80 thru 100 Effect 150` | Runs effect 150 on channels 80-100.               |
 | `Chan 80 thru 100 Effect`     | Stops effects on channels 80-100.                 |
+
+## If something isn't working
+
+**It won't connect**
+
+- In Eos, turn on **OSC RX** and **OSC TX**. A fresh install of Eos turns them off.
+- Turn **Use TCP SLIP** on for port 3037, which Eos has had since 3.1. Turn it off for port 3032, or for anything older.
+- Check the **Target IP**. If Eos and Companion are on the same computer, use `127.0.0.1`.
+
+**A button shows `$NA`**
+
+That variable doesn't exist right now. The label isn't in the show, the direct selects haven't been opened, or Eos isn't connected yet.
+
+**Encoder variables are empty**
+
+Select a channel in Eos. They follow the selection.
+
+**A submaster has no level**
+
+Turn on **Track submaster levels**, and put the submaster on one of the first 100 faders in Eos.
+
+**A custom OSC command does nothing**
+
+Look at Companion's log. The path has to start with `/`, and Eos's own commands start with `/eos/`.
+
+**Commands end up on someone else's command line**
+
+Give this connection its own **User ID**.
+
+**Companion says the version already exists**
+
+You've already imported that version. Pick it in the connection's settings, or remove it on the **Modules** page first.
