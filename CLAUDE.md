@@ -30,9 +30,10 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - `LabelBook` finds targets by asking for a count, then each one by position. That's the only way to find decimal numbers. `notify` messages say which ones changed.
 - Companion throws away values for variables that aren't defined. Define a variable before setting it.
 - Eos repeats the active cue throughout a fade, so check whether it's a different cue before asking about it.
-- Eos doesn't report submaster levels, only faders in an OSC bank. `/eos/reset` removes the bank, so `ConsoleSync.refresh()` sets it up again.
+- Eos doesn't report submaster levels, only faders in an OSC bank. `/eos/reset` removes the bank, so `ConsoleSync.start()` sets it up again.
 - Fader levels arrive on `/eos/fader/<bank>/<fader>`, without `out`, and before the fader's name.
-- Labels don't depend on the selected channel, and Eos sends a notice when one changes. Don't request them again on channel changes.
+- Eos sends changes by itself once we're connected, including the new wheels when a channel is selected. Don't reset or request anything on channel changes.
+- When the selection changes, Eos sends the wheels that changed, and a nameless one (`'  [0]'`) for each that no longer applies.
 - Command line errors arrive as text in the command line, written as either `Error:` or `Error :`.
 
 ## Watch out for

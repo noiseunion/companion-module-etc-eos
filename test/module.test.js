@@ -56,19 +56,20 @@ describe('EosModule', () => {
 		expect(eos().addresses().at(-1)).toBe('/eos/key/live')
 	})
 
-	test('clears the encoders when the channel changes', () => {
-		eos().say('/eos/out/active/wheel/1', 'Pan [10]', 2, 10)
+	test('sends nothing when a channel is selected, since Eos sends the changes itself', () => {
+		eos().received = []
+		eos().say('/eos/out/active/chan', '51  [74] 1st Electric Rogue @ 136')
+		eos().say('/eos/out/active/wheel/1', 'Pan  [10]', 2, 10)
 		jest.advanceTimersByTime(100)
+		expect(eos().received).toEqual([])
 		expect(instance.variables).toMatchObject({ cat2_wheel_count: 1, enc_pan_stringval: '10' })
-
-		eos().say('/eos/out/active/chan', '51')
-		expect(instance.variables).toMatchObject({ cat2_wheel_count: '', enc_pan_stringval: '' })
 	})
 
-	test('does not request labels again when the channel changes', () => {
-		eos().received = []
-		eos().say('/eos/out/active/chan', '51')
-		expect(eos().addresses()).toEqual(['/eos/reset', '/eos/user', '/eos/subscribe', '/eos/get/version'])
+	test('clears the encoders when starting over', () => {
+		eos().say('/eos/out/active/wheel/1', 'Pan  [10]', 2, 10)
+		jest.advanceTimersByTime(100)
+		eos().say('/eos/out/event/show/loaded')
+		expect(instance.variables).toMatchObject({ cat2_wheel_count: 0, cat2_wheel_1_label: '', enc_pan_stringval: '' })
 	})
 
 	test('requests labels again when a show is loaded', () => {
@@ -115,13 +116,12 @@ describe('EosModule', () => {
 			expect(instance.variables.sub_level_1).toBe(50)
 		})
 
-		test('are followed again after a channel change, because Eos forgets the bank', async () => {
+		test('are followed again after a reset, because Eos forgets the bank', async () => {
 			await instance.configUpdated({ ...config, sub_levels: true })
 			eos().received = []
-			eos().say('/eos/out/active/chan', '51')
-			expect(eos().addresses().indexOf('/eos/fader/99/config/100')).toBeGreaterThan(
-				eos().addresses().indexOf('/eos/reset'),
-			)
+			eos().say('/eos/out/event/show/loaded')
+			const sent = eos().addresses()
+			expect(sent.indexOf('/eos/fader/99/config/100')).toBeGreaterThan(sent.indexOf('/eos/reset'))
 		})
 
 		test('come with the type of each submaster, until it is deleted', async () => {

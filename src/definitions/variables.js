@@ -88,9 +88,4 @@ function getVariableDefinitions(config, targets = []) {
 
 const blank = (definitions) => Object.fromEntries(definitions.map(({ variableId }) => [variableId, '']))
 
-/** Blank values for the variables that depend on which channel is selected. */
-function blankEncoderValues() {
-	return blank([...PARAMETER_VARIABLES, ...CATEGORY_VARIABLES])
-}
-
-module.exports = { getVariableDefinitions, blankValues: blank, blankEncoderValues }
+module.exports = { getVariableDefinitions, blankValues: blank }
