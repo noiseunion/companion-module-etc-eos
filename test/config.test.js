@@ -29,5 +29,5 @@ test('only reconnects when a connection setting changes', () => {
 })
 
 test('offers each setting', () => {
-	expect(getConfigFields().map(({ id }) => id)).toEqual(['host', 'user_id', 'use_slip', 'num_labels'])
+	expect(getConfigFields().map(({ id }) => id)).toEqual(['host', 'user_id', 'use_slip', 'num_labels', 'sub_levels'])
 })

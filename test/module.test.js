@@ -92,6 +92,48 @@ describe('EosModule', () => {
 		expect(defined()).not.toContain('group_label_7.5')
 	})
 
+	describe('submaster levels', () => {
+		const defined = () => instance.variableDefinitions.map(({ variableId }) => variableId)
+		const banks = () =>
+			eos()
+				.addresses()
+				.filter((address) => address.startsWith('/eos/fader'))
+
+		test('are off by default', () => {
+			expect(banks()).toEqual([])
+			expect(defined()).not.toContain('sub_level_1')
+		})
+
+		test('can be turned on without reconnecting', async () => {
+			await instance.configUpdated({ ...config, sub_levels: true })
+			expect(MockConsole.instances).toHaveLength(1)
+			expect(banks()).toEqual(['/eos/fader/99/config/100'])
+			expect(defined()).toContain('sub_level_2')
+
+			eos().say('/eos/fader/99/1', 0.5)
+			eos().say('/eos/out/fader/99/1/name', 'S 1 House Lights')
+			expect(instance.variables.sub_level_1).toBe(50)
+		})
+
+		test('are followed again after a channel change, because Eos forgets the bank', async () => {
+			await instance.configUpdated({ ...config, sub_levels: true })
+			eos().received = []
+			eos().say('/eos/out/active/chan', '51')
+			expect(eos().addresses().indexOf('/eos/fader/99/config/100')).toBeGreaterThan(
+				eos().addresses().indexOf('/eos/reset'),
+			)
+		})
+
+		test('have variables for submasters past the setting while they exist', async () => {
+			await instance.configUpdated({ ...config, sub_levels: true })
+			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH')
+			eos().say('/eos/out/get/sub/301/list/0/13', 1, 'uid', 'Specials')
+			jest.advanceTimersByTime(200)
+			expect(defined()).toContain('sub_level_301')
+			expect(new Set(defined()).size).toBe(defined().length)
+		})
+	})
+
 	test('keeps known values when only the label count changes', async () => {
 		eos().say('/eos/out/show/name', 'Christmas')
 		await instance.configUpdated({ ...config, num_labels: 3 })
@@ -147,6 +189,6 @@ describe('EosModule', () => {
 	})
 
 	test('offers its settings', () => {
-		expect(instance.getConfigFields()).toHaveLength(4)
+		expect(instance.getConfigFields()).toHaveLength(5)
 	})
 })

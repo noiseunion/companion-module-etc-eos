@@ -11,6 +11,7 @@ const { ConsoleSync } = require('./state/console-sync')
 const { CueTimecodes } = require('./state/cue-timecodes')
 const { LabelBook } = require('./state/label-book')
 const { StateStore } = require('./state/store')
+const { SubmasterLevels } = require('./state/submaster-levels')
 const { Timers } = require('./state/timers')
 const { WheelBank } = require('./state/wheel-bank')
 
@@ -38,7 +39,7 @@ class EosModule extends InstanceBase {
 		if (requiresReconnect(previous, config)) {
 			this.disconnect()
 			await this.init(config)
-		} else if (labelsToPoll(previous) !== labelsToPoll(config)) {
+		} else if (labelsToPoll(previous) !== labelsToPoll(config) || previous.sub_levels !== config.sub_levels) {
 			this.defineVariablesAndPresets()
 			if (this.store.get('connected')) this.sync.start()
 		}
@@ -63,11 +64,17 @@ class EosModule extends InstanceBase {
 			onListChanged: () => this.timers.restart('labels', () => this.defineVariables(), LIST_SETTLE_MS),
 		})
 		this.timecodes = new CueTimecodes({ client: this.client, store: this.store })
+		this.submasterLevels = new SubmasterLevels({
+			client: this.client,
+			store: this.store,
+			isEnabled: () => Boolean(this.config.sub_levels),
+		})
 		this.sync = new ConsoleSync({
 			client: this.client,
 			store: this.store,
 			labels: this.labels,
 			timecodes: this.timecodes,
+			submasterLevels: this.submasterLevels,
 			getConfig,
 			onReset: () => checkFeedbacks('pending_cue', 'active_cue', 'previous_cue', 'connected', 'macroisfired'),
 		})
@@ -77,6 +84,7 @@ class EosModule extends InstanceBase {
 			sync: this.sync,
 			labels: this.labels,
 			timecodes: this.timecodes,
+			submasterLevels: this.submasterLevels,
 			wheels: this.wheels,
 			timers: this.timers,
 			getConfig,
@@ -92,16 +100,21 @@ class EosModule extends InstanceBase {
 
 	defineVariablesAndPresets() {
 		const variables = this.defineVariables()
-		this.setVariableValues({ ...blankValues(variables), ...this.store.values, ...this.labels.toVariables() })
+		this.setVariableValues({ ...blankValues(variables), ...this.store.values, ...this.trackedValues() })
 		this.setPresetDefinitions(getPresetDefinitions(labelsToPoll(this.config)))
 	}
 
-	/** Companion drops values for variables it doesn't know yet, so labels are published again afterwards. */
+	/** Companion drops values for variables it doesn't know yet, so publish labels and levels again afterwards. */
 	defineVariables() {
 		const variables = getVariableDefinitions(this.config, this.labels.targets())
 		this.setVariableDefinitions(variables)
-		this.setVariableValues(this.labels.toVariables())
+		this.setVariableValues(this.trackedValues())
 		return variables
+	}
+
+	/** What we know regardless of the selected channel. */
+	trackedValues() {
+		return { ...this.labels.toVariables(), ...this.submasterLevels.toVariables() }
 	}
 
 	connect() {

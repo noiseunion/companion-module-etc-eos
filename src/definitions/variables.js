@@ -1,6 +1,7 @@
 const { LABEL_TYPES, NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = require('../constants')
 const { variableId: labelId } = require('../state/label-book')
 const { labelNumbers } = require('../state/label-numbers')
+const { variableId: submasterLevelId } = require('../state/submaster-levels')
 const { WHEEL_PARAMETERS } = require('./wheel-parameters')
 
 const variable = (variableId, name) => ({ variableId, name })
@@ -59,6 +60,14 @@ function labelVariables(config, targets) {
 	return [...new Map(variables.map((each) => [each.variableId, each])).values()]
 }
 
+function submasterLevelVariables(config, targets) {
+	if (!config.sub_levels) return []
+	const existing = targets.filter(({ type }) => type === 'sub').map(({ number }) => Number(number))
+	return [...new Set([...labelNumbers('sub', config), ...existing])].map((number) =>
+		variable(submasterLevelId(number), `sub ${number}'s level in percent`),
+	)
+}
+
 /**
  * Labels up to the "Labels to poll" setting always have a variable, so buttons can count on them.
  * Any others get one while they exist.
@@ -71,6 +80,7 @@ function getVariableDefinitions(config, targets = []) {
 		...CATEGORY_VARIABLES,
 		...SOFTKEY_VARIABLES,
 		...labelVariables(config, targets),
+		...submasterLevelVariables(config, targets),
 	]
 }
 
