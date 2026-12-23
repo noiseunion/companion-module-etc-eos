@@ -31,6 +31,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - run: yarn test:coverage
+      # Pull requests from this repository have already been reported by their push.
+      - uses: coverallsapp/github-action@v2
+        if: github.event_name == 'push'
+        with:
+          file: coverage/lcov.info
+          format: lcov
+          # A problem at Coveralls, or a fork that isn't set up there, shouldn't fail our checks.
+          fail-on-error: false
 
   package:
     name: Package
