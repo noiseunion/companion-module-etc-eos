@@ -3,6 +3,7 @@ const { registerColor } = require('./color')
 const { registerCommandLine } = require('./command-line')
 const { registerCueTimecode } = require('./cue-timecode')
 const { registerCues } = require('./cues')
+const { registerDirectSelects } = require('./direct-selects')
 const { registerFaders } = require('./faders')
 const { registerLabels } = require('./labels')
 const { registerMacros } = require('./macros')
@@ -19,6 +20,7 @@ const HANDLERS = [
 	registerMacros,
 	registerLabels,
 	registerFaders,
+	registerDirectSelects,
 	registerColor,
 	registerWheels,
 ]

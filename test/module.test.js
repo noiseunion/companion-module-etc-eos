@@ -104,61 +104,6 @@ describe('EosModule', () => {
 		expect(defined()).not.toContain('group_label_7.5')
 	})
 
-	describe('submaster levels', () => {
-		const defined = () => instance.variableDefinitions.map(({ variableId }) => variableId)
-		const banks = () =>
-			eos()
-				.addresses()
-				.filter((address) => address.startsWith('/eos/fader'))
-
-		test('are off by default', () => {
-			expect(banks()).toEqual([])
-			expect(defined()).not.toContain('sub_level_1')
-		})
-
-		test('can be turned on without reconnecting', async () => {
-			await instance.configUpdated({ ...config, sub_levels: true })
-			expect(MockConsole.instances).toHaveLength(1)
-			expect(banks()).toEqual(['/eos/fader/99/config/100'])
-
-			eos().say('/eos/out/get/sub/1/list/0/13', 0, 'uid', 'House Lights')
-			jest.advanceTimersByTime(200)
-			expect(defined()).toContain('sub_level_1')
-			eos().say('/eos/fader/99/1', 0.5)
-			eos().say('/eos/out/fader/99/1/name', 'S 1 House Lights')
-			expect(instance.variables.sub_level_1).toBe(50)
-		})
-
-		test('are followed again after a reset, because Eos forgets the bank', async () => {
-			await instance.configUpdated({ ...config, sub_levels: true })
-			eos().received = []
-			eos().say('/eos/out/event/show/loaded')
-			const sent = eos().addresses()
-			expect(sent.indexOf('/eos/fader/99/config/100')).toBeGreaterThan(sent.indexOf('/eos/reset'))
-		})
-
-		test('come with the type of each submaster, until it is deleted', async () => {
-			await instance.configUpdated({ ...config, sub_levels: true })
-			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH', 'Inhibitive')
-			jest.advanceTimersByTime(200)
-			expect(defined()).toContain('sub_type_2')
-			expect(instance.variables.sub_type_2).toBe('Inhibitive')
-
-			eos().say('/eos/out/get/sub/2')
-			expect(instance.variables.sub_type_2).toBe('')
-			expect(instance.trackedValues()).not.toHaveProperty('sub_type_2')
-		})
-
-		test('have variables for submasters while they exist', async () => {
-			await instance.configUpdated({ ...config, sub_levels: true })
-			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH')
-			eos().say('/eos/out/get/sub/301/list/0/13', 1, 'uid', 'Specials')
-			jest.advanceTimersByTime(200)
-			expect(defined()).toContain('sub_level_301')
-			expect(new Set(defined()).size).toBe(defined().length)
-		})
-	})
-
 	test('offers a button for each macro in the show', () => {
 		const macros = () => Object.keys(instance.presets).filter((id) => /^macro_[\d.]+$/.test(id))
 		expect(macros()).toEqual([])

@@ -10,6 +10,7 @@ const { EosClient } = require('./osc/client')
 const { EosConnection } = require('./osc/connection')
 const { ConsoleSync } = require('./state/console-sync')
 const { CueTimecodes } = require('./state/cue-timecodes')
+const { DirectSelects } = require('./state/direct-selects')
 const { LabelBook } = require('./state/label-book')
 const { StateStore } = require('./state/store')
 const { SubmasterLevels } = require('./state/submaster-levels')
@@ -75,12 +76,18 @@ class EosModule extends InstanceBase {
 			store: this.store,
 			isEnabled: () => Boolean(this.config.sub_levels),
 		})
+		this.directSelects = new DirectSelects({
+			client: this.client,
+			store: this.store,
+			onBankChanged: () => this.defineVariables(),
+		})
 		this.sync = new ConsoleSync({
 			client: this.client,
 			store: this.store,
 			labels: this.labels,
 			timecodes: this.timecodes,
 			submasterLevels: this.submasterLevels,
+			directSelects: this.directSelects,
 			getConfig,
 			onReset: () => {
 				this.resetEncoders()
@@ -95,6 +102,7 @@ class EosModule extends InstanceBase {
 			timecodes: this.timecodes,
 			submasterLevels: this.submasterLevels,
 			submasterTypes: this.submasterTypes,
+			directSelects: this.directSelects,
 			wheels: this.wheels,
 			timers: this.timers,
 			getConfig,
@@ -103,7 +111,7 @@ class EosModule extends InstanceBase {
 	}
 
 	defineActionsAndFeedbacks() {
-		this.setActionDefinitions(getActionDefinitions(this.client))
+		this.setActionDefinitions(getActionDefinitions(this.client, this.directSelects))
 		this.setFeedbackDefinitions(getFeedbackDefinitions(this.store))
 	}
 
@@ -125,7 +133,7 @@ class EosModule extends InstanceBase {
 
 	/** Companion drops values for variables it doesn't know yet, so publish labels and levels again afterwards. */
 	defineVariables() {
-		const variables = getVariableDefinitions(this.config, this.labels.targets())
+		const variables = getVariableDefinitions(this.config, this.labels.targets(), this.directSelects.sizes())
 		this.setVariableDefinitions(variables)
 		this.setVariableValues(this.trackedValues())
 		return variables
@@ -137,6 +145,7 @@ class EosModule extends InstanceBase {
 			...this.labels.toVariables(),
 			...this.submasterLevels.toVariables(),
 			...this.submasterTypes.toVariables(),
+			...this.directSelects.toVariables(),
 		}
 	}
 

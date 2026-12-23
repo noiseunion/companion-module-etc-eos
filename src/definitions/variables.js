@@ -1,4 +1,5 @@
 const { NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = require('../constants')
+const { variableId: directSelectId } = require('../state/direct-selects')
 const { variableId: labelId } = require('../state/label-book')
 const { variableId: submasterLevelId } = require('../state/submaster-levels')
 const { variableId: submasterTypeId } = require('../state/submaster-types')
@@ -66,8 +67,22 @@ function submasterVariables(config, targets) {
 		])
 }
 
-/** @param targets  What's in the show. Labels only have a variable while their target exists. */
-function getVariableDefinitions(config, targets = []) {
+function directSelectVariables(banks) {
+	return banks.flatMap(([bank, count]) => [
+		variable(directSelectId(bank, 'name'), `Direct selects ${bank}: what it's showing`),
+		variable(directSelectId(bank, 'page'), `Direct selects ${bank}: page number`),
+		...numbersTo(count).flatMap((button) => [
+			variable(directSelectId(bank, `${button}_label`), `Direct selects ${bank}: button ${button}'s label`),
+			variable(directSelectId(bank, `${button}_number`), `Direct selects ${bank}: button ${button}'s number in Eos`),
+		]),
+	])
+}
+
+/**
+ * @param targets  What's in the show. Labels only have a variable while their target exists.
+ * @param directSelectBanks  The open banks, as [bank, count] pairs.
+ */
+function getVariableDefinitions(config, targets = [], directSelectBanks = []) {
 	return [
 		...CUE_VARIABLES,
 		...CONSOLE_VARIABLES,
@@ -76,6 +91,7 @@ function getVariableDefinitions(config, targets = []) {
 		...SOFTKEY_VARIABLES,
 		...labelVariables(targets),
 		...submasterVariables(config, targets),
+		...directSelectVariables(directSelectBanks),
 	]
 }
 

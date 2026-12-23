@@ -19,6 +19,26 @@ module.exports = {
 	// Eos keeps its built-in effects here, well above the numbers people use for their own.
 	BUILT_IN_EFFECTS: { first: 901, last: 918 },
 
+	// The names Eos uses in OSC, and what to call them.
+	DIRECT_SELECT_TYPES: {
+		group: 'Groups',
+		ip: 'Intensity palettes',
+		fp: 'Focus palettes',
+		cp: 'Color palettes',
+		bp: 'Beam palettes',
+		preset: 'Presets',
+		sub: 'Submasters',
+		fx: 'Effects',
+		macro: 'Macros',
+		snap: 'Snapshots',
+		ms: 'Magic sheets',
+		scene: 'Scenes',
+		curve: 'Curves',
+		pixmap: 'Pixel maps',
+		chan: 'Channels',
+	},
+	MAX_DIRECT_SELECTS: 100,
+
 	// A high bank number, to stay clear of banks people set up with custom OSC buttons.
 	FADER_BANK: 99,
 	FADER_COUNT: 100,

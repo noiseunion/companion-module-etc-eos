@@ -72,6 +72,9 @@ While it's not practical to create specific actions for every possible command a
 | Submaster Intensity            | Sets a submaster's intensity to a percentage, or to a keyword: `out`, `full`, `min`, `max`.                                                                                                                                                                                                                                        |
 | Submaster Bump                 | Simulates a submaster's bump button. The **State** property can be:<br /> - Press and Release<br /> - Press and Hold<br /> - Release<br /><br />_Hint: Add this action to a down/on action to **Press and Hold**, and a **Release** action to up/off, then make the button **Latch/Toggle**._                                      |
 | Fire Preset                    | Runs the preset given its number.                                                                                                                                                                                                                                                                                                  |
+| Direct Selects: Open           | Fills a bank of buttons with groups, palettes, submasters or other targets. See **Direct selects** below.                                                                                                                                                                                                                          |
+| Direct Selects: Change Page    | Moves a bank to the next or previous page.                                                                                                                                                                                                                                                                                         |
+| Direct Selects: Press Button   | Presses one of a bank's buttons, as if you'd pressed it in Eos.                                                                                                                                                                                                                                                                    |
 
 ## Dynamic variables
 
@@ -282,6 +285,25 @@ These work the same way:
 | fx_label_X  | Effect labels            |
 
 One with no label shows as a single space. The effects that come with Eos, from 901 to 918, are included.
+
+## Direct selects
+
+Use these to put Eos's direct selects on your buttons. They follow the show as you add, delete and rename things.
+
+1. On one button, add **Direct Selects: Open**. Choose what to show, and how many buttons you have for it.
+2. On each of those buttons, show its label, and add **Direct Selects: Press Button** with its position: 1, 2, 3 and so on.
+3. Add buttons for the next and previous page with **Direct Selects: Change Page**.
+
+A bank is one set of buttons. Opening something else in the same bank replaces what's there. Banks are separate from the direct selects on your Eos screen, so changing one doesn't move the other.
+
+| Variable      | Description                                        |
+| ------------- | -------------------------------------------------- |
+| ds_X_name     | What bank X is showing, such as `Groups`           |
+| ds_X_page     | The page number                                    |
+| ds_X_Y_label  | The label for button Y                             |
+| ds_X_Y_number | The number of the group, palette and so on, in Eos |
+
+Both are empty for a button with nothing on it. The label alone is empty for something without a label. The variables exist once you've opened the bank.
 
 ## Submaster levels
 

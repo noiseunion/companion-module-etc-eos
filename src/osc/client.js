@@ -57,6 +57,21 @@ class EosClient {
 		this.send(`/eos/fader/${bank}/config/${count}`)
 	}
 
+	// Direct selects
+
+	openDirectSelects(bank, { type, count, flexi }) {
+		this.send(`/eos/ds/${bank}/${type}/${flexi ? 'flexi/' : ''}${count}`)
+	}
+
+	/** @param pages  How far to move. Negative goes back. Eos stops at the first and last page. */
+	pageDirectSelects(bank, pages) {
+		this.send(`/eos/ds/${bank}/page/${pages}`)
+	}
+
+	pressDirectSelect(bank, button, state) {
+		this.send(`/eos/ds/${bank}/${button}`, BUTTON_STATES[state])
+	}
+
 	// Command line and keys
 
 	command(text, { clear = true, run = true } = {}) {

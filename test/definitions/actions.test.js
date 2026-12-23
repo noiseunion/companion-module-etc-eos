@@ -6,8 +6,10 @@ const context = { parseVariablesInString: async (text) => String(text).replace('
 
 async function run(action, options = {}) {
 	const send = jest.fn()
-	await getActionDefinitions(new EosClient(send))[action].callback({ options }, context)
-	const [address, args = []] = send.mock.calls[0]
+	const client = new EosClient(send)
+	const directSelects = { open: (bank, settings) => client.openDirectSelects(bank, settings) }
+	await getActionDefinitions(client, directSelects)[action].callback({ options }, context)
+	const [address, args = []] = send.mock.calls[0] ?? []
 	return [address, args]
 }
 
@@ -28,6 +30,14 @@ test.each([
 	['channel_intensity', { id: '$(this:number)', value: '50' }, '/eos/chan/12', [float(50)]],
 	['group_intensity', { id: '1', value: 'full' }, '/eos/group/1/full', []],
 	['sub_intensity', { id: '1', value: '25' }, '/eos/sub/1', [float(0.25)]],
+	['ds_open', { bank: '1', type: 'group', count: '$(this:number)', flexi: true }, '/eos/ds/1/group/flexi/12', []],
+	['ds_open', { bank: '2', type: 'cp', count: '500', flexi: false }, '/eos/ds/2/cp/100', []],
+	['ds_open', { bank: '1', type: 'cp', count: 'abc', flexi: true }, undefined, []],
+	['ds_page', { bank: '1', direction: 'next' }, '/eos/ds/1/page/1', []],
+	['ds_page', { bank: '1', direction: 'previous' }, '/eos/ds/1/page/-1', []],
+	['ds_press', { bank: '1', number: '$(this:number)', button: 'press' }, '/eos/ds/1/12', []],
+	['ds_press', { bank: '1', number: '3', button: 'release' }, '/eos/ds/1/3', [float(0)]],
+	['ds_press', { bank: '1', number: '', button: 'press' }, undefined, []],
 ])('%s with %j', async (action, options, address, args) => {
 	expect(await run(action, options)).toEqual([address, args])
 })
