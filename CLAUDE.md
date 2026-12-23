@@ -36,6 +36,6 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - Cue labels start with a space (`' Drums'`). That matches 2.3.0, so leave it unless asked.
 - A new `net.Socket` reports `readyState` as `open` before it connects, so don't use it to check for a connection.
 - Don't force `ajv` to version 8 with `resolutions`. ESLint needs version 6 and stops working.
-- Each feature or fix bumps the patch number, such as 2.4.1 to 2.4.2. Only bump the minor number when asked.
+- Follow semver, and don't change the version for each feature. See Versions in CONTRIBUTING.md.
 - `version` in `companion/manifest.json` stays `0.0.0`. The build fills it in from `package.json`.
 - Never send actions to a real console unless asked. It may be running a show.
