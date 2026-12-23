@@ -1,5 +1,7 @@
 # companion-module-etc-eos
 
+[![Coverage Status](https://coveralls.io/repos/github/noiseunion/companion-module-etc-eos/badge.svg?branch=develop)](https://coveralls.io/github/noiseunion/companion-module-etc-eos?branch=develop)
+
 Controls ETC Eos family consoles from [Bitfocus Companion](https://bitfocus.io/companion).
 
 See [HELP.md](./companion/HELP.md) for how to use it, and [LICENSE](./LICENSE).
