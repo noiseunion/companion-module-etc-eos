@@ -1,11 +1,12 @@
 /** Asks Eos for its current state. The answers arrive as ordinary messages. */
 class ConsoleSync {
-	constructor({ client, store, labels, submasterLevels, timecodes, getConfig, onReset }) {
+	constructor({ client, store, labels, submasterLevels, timecodes, directSelects, getConfig, onReset }) {
 		this.client = client
 		this.store = store
 		this.labels = labels
 		this.submasterLevels = submasterLevels
 		this.timecodes = timecodes
+		this.directSelects = directSelects
 		this.getConfig = getConfig
 		this.onReset = onReset
 	}
@@ -24,6 +25,7 @@ class ConsoleSync {
 		this.client.subscribe()
 		this.client.requestVersion()
 		this.submasterLevels.follow()
+		this.directSelects.reopenAll()
 		this.labels.surveyAll()
 		this.timecodes.refresh()
 	}

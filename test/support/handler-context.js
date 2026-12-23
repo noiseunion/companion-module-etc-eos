@@ -1,5 +1,6 @@
 const { createRouter } = require('../../src/handlers')
 const { CueTimecodes } = require('../../src/state/cue-timecodes')
+const { DirectSelects } = require('../../src/state/direct-selects')
 const { LabelBook } = require('../../src/state/label-book')
 const { StateStore } = require('../../src/state/store')
 const { SubmasterLevels } = require('../../src/state/submaster-levels')
@@ -17,17 +18,21 @@ function createHandlerContext(config = {}) {
 		requestByIndex: jest.fn(),
 		requestCue: jest.fn(),
 		createFaderBank: jest.fn(),
+		openDirectSelects: jest.fn(),
 	}
 	const getConfig = () => ({ user_id: 1, num_labels: -1, ...config })
 	const onListChanged = jest.fn()
 	const onMissing = jest.fn()
 	const submasterTypes = new SubmasterTypes({ store })
+	const onBankChanged = jest.fn()
 	const context = {
 		variables,
 		store,
 		client,
 		getConfig,
 		onListChanged,
+		onBankChanged,
+		directSelects: new DirectSelects({ client, store, onBankChanged }),
 		labels: new LabelBook({ client, store, getConfig, onListChanged, onMissing }),
 		submasterTypes,
 		timecodes: new CueTimecodes({ client, store }),

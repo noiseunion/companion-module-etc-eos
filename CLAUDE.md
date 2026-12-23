@@ -33,6 +33,7 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - Label variables only exist while their target is in the show. Companion shows `$NA` for the rest.
 - Eos repeats the active cue throughout a fade, so check whether it's a different cue before asking about it.
 - Eos doesn't report submaster levels, only faders in an OSC bank. `/eos/reset` removes the bank, so `ConsoleSync.start()` sets it up again.
+- Direct select banks go away with `/eos/reset` too. While one is open, Eos sends all of it again after any edit, so there's no need to ask.
 - Fader levels arrive on `/eos/fader/<bank>/<fader>`, without `out`, and before the fader's name.
 - Eos sends changes by itself once we're connected, including the new wheels when a channel is selected. Don't reset or request anything on channel changes.
 - When the selection changes, Eos sends the wheels that changed, and a nameless one (`'  [0]'`) for each that no longer applies.
