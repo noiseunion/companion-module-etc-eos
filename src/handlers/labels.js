@@ -26,12 +26,9 @@ function registerLabels(router, { client, labels, submasterTypes }) {
 	router.on(new RegExp(`^/eos/out/notify/(${TYPES})/list/[\\d.]+/[\\d.]+$`), ({ params: [type], values }) => {
 		// The first value is a sequence number. The rest are the targets that changed.
 		const changed = values.slice(1)
-		if (changed.every(isSingleTarget)) {
-			changed.forEach((number) => client.requestLabel(type, number))
-		} else {
-			// A range such as "3-5" may include decimals, so look at the whole list again.
-			labels.survey(type)
-		}
+		// A range such as "3-5" may include decimals, so look at the whole list again.
+		if (labels.isLimited() || !changed.every(isSingleTarget)) labels.survey(type)
+		else changed.forEach((number) => client.requestLabel(type, number))
 	})
 }
 

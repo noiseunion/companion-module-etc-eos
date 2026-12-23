@@ -20,12 +20,8 @@ function macroPreset(number) {
 	})
 }
 
-function macroPresets(count) {
-	const presets = {}
-	for (let number = 1; number <= count; number++) {
-		presets[`macro_${number}`] = macroPreset(number)
-	}
-	return presets
+function macroPresets(numbers) {
+	return Object.fromEntries(numbers.map((number) => [`macro_${number}`, macroPreset(number)]))
 }
 
 module.exports = { macroPresets }

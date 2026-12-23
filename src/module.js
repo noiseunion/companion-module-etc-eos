@@ -1,6 +1,6 @@
 const { InstanceBase, InstanceStatus } = require('@companion-module/base')
 const { translateMessage } = require('./compat')
-const { getConfigFields, labelsToPoll, eosPort, requiresReconnect } = require('./config')
+const { getConfigFields, labelLimit, eosPort, requiresReconnect } = require('./config')
 const { getActionDefinitions } = require('./definitions/actions')
 const { getFeedbackDefinitions } = require('./definitions/feedbacks')
 const { getPresetDefinitions } = require('./definitions/presets')
@@ -41,7 +41,7 @@ class EosModule extends InstanceBase {
 		if (requiresReconnect(previous, config)) {
 			this.disconnect()
 			await this.init(config)
-		} else if (labelsToPoll(previous) !== labelsToPoll(config) || previous.sub_levels !== config.sub_levels) {
+		} else if (labelLimit(previous) !== labelLimit(config) || previous.sub_levels !== config.sub_levels) {
 			this.defineVariablesAndPresets()
 			if (this.store.get('connected')) this.sync.start()
 		}
@@ -64,7 +64,7 @@ class EosModule extends InstanceBase {
 			client: this.client,
 			store: this.store,
 			getConfig,
-			onListChanged: () => this.timers.restart('labels', () => this.defineVariables(), LIST_SETTLE_MS),
+			onListChanged: () => this.timers.restart('labels', () => this.defineLabels(), LIST_SETTLE_MS),
 			onMissing: (type, number) => {
 				if (type === 'sub') this.submasterTypes.missing(number)
 			},
@@ -110,7 +110,17 @@ class EosModule extends InstanceBase {
 	defineVariablesAndPresets() {
 		const variables = this.defineVariables()
 		this.setVariableValues({ ...blankValues(variables), ...this.store.values, ...this.trackedValues() })
-		this.setPresetDefinitions(getPresetDefinitions(labelsToPoll(this.config)))
+		this.definePresets()
+	}
+
+	/** The labels in the show have changed. */
+	defineLabels() {
+		this.defineVariables()
+		this.definePresets()
+	}
+
+	definePresets() {
+		this.setPresetDefinitions(getPresetDefinitions(this.labels.numbers('macro')))
 	}
 
 	/** Companion drops values for variables it doesn't know yet, so publish labels and levels again afterwards. */

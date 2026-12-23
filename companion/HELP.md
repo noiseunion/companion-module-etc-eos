@@ -46,7 +46,9 @@ _A User ID of `-1` refers to whichever user the console is currently set to._
 
 The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, otherwise it will use port 3032. This is a new option since EOS 3.1 for 3rd party connections. Leave it off for older versions, which don't have that port.
 
-The module finds every group, preset, macro, palette, submaster and effect in the show by itself. The **Labels to poll** setting decides how many label variables always exist, even when there's nothing in the show with that number. For example, 30 means `group_label_1` to `group_label_30` can always be used on a button. Anything else in the show gets a variable while it exists.
+The module finds every group, preset, macro, palette, submaster and effect in the show by itself. Each one has a label variable for as long as it's in the show. If a button uses a label that isn't there, or Eos isn't connected yet, Companion shows `$NA`. To show nothing instead, use an expression: `parseVariables("$(etc-eos:group_label_5)", "")`.
+
+**Labels to track** is -1 by default, which means all of them. For a very large show, set it to a number to track at most that many groups, that many presets, and so on, starting from the lowest number.
 
 Turn on **Track submaster levels** to get a `sub_level_X` variable for each submaster. It's off by default, because Eos then reports on 100 faders.
 
@@ -264,9 +266,7 @@ There is a sample Stream Deck + configuration file in the github repository that
 
 To allow the use of buttons to select groups, and capture the group label for use on the buttons, there are a set of variables that hold this information.
 
-Variables from `group_label_1` up to your configured **Labels to poll** value always exist. By default, that's `group_label_1` through `group_label_30`.
-
-Groups with higher or decimal numbers, such as `group_label_7.5`, have a variable for as long as the group exists.
+Each group in the show has one, named after its number: `group_label_1`, or `group_label_7.5`. It goes away when the group is deleted.
 
 ## Palette, submaster and effect labels
 
@@ -281,7 +281,7 @@ These work the same way:
 | sub_label_X | Submaster labels         |
 | fx_label_X  | Effect labels            |
 
-One with no label shows as a single space, and one that doesn't exist is empty. The effects that come with Eos, from 901 to 918, always have variables.
+One with no label shows as a single space. The effects that come with Eos, from 901 to 918, are included.
 
 ## Submaster levels
 

@@ -18,7 +18,7 @@ function createHandlerContext(config = {}) {
 		requestCue: jest.fn(),
 		createFaderBank: jest.fn(),
 	}
-	const getConfig = () => ({ user_id: 1, num_labels: 30, ...config })
+	const getConfig = () => ({ user_id: 1, num_labels: -1, ...config })
 	const onListChanged = jest.fn()
 	const onMissing = jest.fn()
 	const submasterTypes = new SubmasterTypes({ store })

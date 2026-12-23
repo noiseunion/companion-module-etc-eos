@@ -2,9 +2,9 @@ const { cuePresets } = require('./cues')
 const { macroPresets } = require('./macros')
 const { statusPresets } = require('./status')
 
-/** @param labelCount  How many macros to offer buttons for. */
-function getPresetDefinitions(labelCount) {
-	return { ...cuePresets(), ...statusPresets(), ...macroPresets(labelCount) }
+/** @param macros  The numbers of the macros in the show. */
+function getPresetDefinitions(macros = []) {
+	return { ...cuePresets(), ...statusPresets(), ...macroPresets(macros) }
 }
 
 module.exports = { getPresetDefinitions }

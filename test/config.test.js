@@ -1,17 +1,18 @@
-const { eosPort, getConfigFields, labelsToPoll, requiresReconnect } = require('../src/config')
+const { eosPort, getConfigFields, labelLimit, requiresReconnect } = require('../src/config')
 
-describe('labelsToPoll', () => {
+describe('labelLimit', () => {
 	test.each([
 		[{ num_labels: 12 }, 12],
 		[{ num_labels: '7' }, 7],
 		[{ num_labels: 7.9 }, 7],
-		[{ num_labels: 0 }, 30],
-		[{ num_labels: -1 }, 30],
-		[{ num_labels: 'abc' }, 30],
-		[{}, 30],
-		[undefined, 30],
-	])('reads %j as %i', (config, expected) => {
-		expect(labelsToPoll(config)).toBe(expected)
+		[{ num_labels: 0 }, 0],
+		[{ num_labels: -1 }, Infinity],
+		[{ num_labels: 'abc' }, Infinity],
+		[{ num_labels: null }, Infinity],
+		[{}, Infinity],
+		[undefined, Infinity],
+	])('reads %j as %d', (config, expected) => {
+		expect(labelLimit(config)).toBe(expected)
 	})
 })
 
