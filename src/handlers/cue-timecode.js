@@ -9,7 +9,8 @@ function registerCueTimecode(router, { timecodes }) {
 		({ params: [list, number], values }) => timecodes.received(list, number, values[TIMECODE_INDEX] ?? ''),
 	)
 
-	router.on(/^\/eos\/out\/notify\/cue\/[\d.]+\/list\/[\d.]+\/[\d.]+$/, () => timecodes.refresh())
+	// Editing a cue's timecode changes its event list, not the cue, so Eos reports the event.
+	router.on(/^\/eos\/out\/notify\/(?:cue|event)\/[\d.]+\/list\/[\d.]+\/[\d.]+$/, () => timecodes.refresh())
 }
 
 module.exports = { registerCueTimecode }

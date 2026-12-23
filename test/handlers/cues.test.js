@@ -70,13 +70,16 @@ describe('cues', () => {
 		expect(variables.cue_active_timecode).toBe('')
 	})
 
-	test('looks up timecodes again when cues are edited, asking once per cue', () => {
+	test.each([
+		['a cue is edited', '/eos/out/notify/cue/1/list/0/2'],
+		['a timecode is edited', '/eos/out/notify/event/1/list/0/2'],
+	])('looks up timecodes again when %s, asking once per cue', (_change, address) => {
 		const { receive, client } = createHandlerContext()
 		receive('/eos/out/active/cue/1/1', 1)
 		receive('/eos/out/previous/cue/1/1')
 		receive('/eos/out/pending/cue')
 		client.requestCue.mockClear()
-		receive('/eos/out/notify/cue/1/list/0/2', 5, 1)
+		receive(address, 5, 1)
 		expect(client.requestCue.mock.calls).toEqual([['1', '1']])
 	})
 
