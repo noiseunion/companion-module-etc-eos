@@ -30,6 +30,7 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - `LabelBook` finds targets by asking for a count, then each one by position. That's the only way to find decimal numbers. `notify` messages say which ones changed.
 - A cue's timecode lives in an event list. Editing it sends `notify/event`, not `notify/cue`.
 - Companion throws away values for variables that aren't defined. Define a variable before setting it.
+- Label variables only exist while their target is in the show. Companion shows `$NA` for the rest.
 - Eos repeats the active cue throughout a fade, so check whether it's a different cue before asking about it.
 - Eos doesn't report submaster levels, only faders in an OSC bank. `/eos/reset` removes the bank, so `ConsoleSync.start()` sets it up again.
 - Fader levels arrive on `/eos/fader/<bank>/<fader>`, without `out`, and before the fader's name.

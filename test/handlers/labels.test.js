@@ -55,6 +55,13 @@ describe('labels', () => {
 		expect(client.requestLabel).not.toHaveBeenCalled()
 	})
 
+	test('looks at the whole list again after any change when only tracking some of it', () => {
+		const { receive, client } = createHandlerContext({ num_labels: 2 })
+		receive('/eos/out/notify/group/list/0/2', 99, 3)
+		expect(client.requestCount.mock.calls).toEqual([['group']])
+		expect(client.requestLabel).not.toHaveBeenCalled()
+	})
+
 	test('requests each target once Eos says how many there are', () => {
 		const { receive, client } = createHandlerContext()
 		receive('/eos/out/get/cp/count', 3)

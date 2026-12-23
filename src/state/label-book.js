@@ -1,8 +1,15 @@
-const { LABEL_TYPES, OFTEN_UNNAMED_TYPES } = require('../constants')
-const { builtInNumbers, labelNumbers } = require('./label-numbers')
+const { labelLimit } = require('../config')
+const { BUILT_IN_EFFECTS, LABEL_TYPES, OFTEN_UNNAMED_TYPES } = require('../constants')
 
 // A space lets buttons tell an unnamed target from one that doesn't exist.
 const UNNAMED = ' '
+
+/** The numbers of the targets that come with Eos. */
+function builtInNumbers(type) {
+	if (type !== 'fx') return []
+	const { first, last } = BUILT_IN_EFFECTS
+	return Array.from({ length: last - first + 1 }, (_, index) => String(first + index))
+}
 
 const variableId = (type, number) => `${type}_label_${number}`
 
@@ -14,7 +21,7 @@ const variableId = (type, number) => `${type}_label_${number}`
  */
 class LabelBook {
 	/**
-	 * @param onListChanged  Called when a target outside the "Labels to poll" range comes or goes.
+	 * @param onListChanged  Called when a target comes or goes.
 	 * @param onMissing      Called with the type and number of a target that doesn't exist, or no longer does.
 	 */
 	constructor({ client, store, getConfig, onListChanged, onMissing }) {
@@ -27,6 +34,15 @@ class LabelBook {
 		this.surveys = new Map()
 	}
 
+	get limit() {
+		return labelLimit(this.getConfig())
+	}
+
+	/** Whether there may be targets we aren't tracking. A change to one could then change which ones we should. */
+	isLimited() {
+		return this.limit !== Infinity
+	}
+
 	survey(type) {
 		this.client.requestCount(type)
 	}
@@ -35,7 +51,8 @@ class LabelBook {
 		LABEL_TYPES.forEach((type) => this.survey(type))
 	}
 
-	counted(type, count) {
+	counted(type, total) {
+		const count = Math.min(total, this.limit)
 		this.surveys.set(type, { count, found: new Set() })
 		if (count === 0) this.finishSurvey(type)
 		for (let index = 0; index < count; index++) this.client.requestByIndex(type, index)
@@ -48,7 +65,7 @@ class LabelBook {
 
 		labels.set(number, text)
 		this.store.publish({ [variableId(type, number)]: text })
-		if (isNew) this.noteListChange(type, number)
+		if (isNew) this.onListChanged()
 
 		const survey = this.surveys.get(type)
 		survey?.found.add(number)
@@ -59,7 +76,7 @@ class LabelBook {
 		const existed = this.labels.get(type).delete(number)
 		this.store.publish({ [variableId(type, number)]: '' })
 		this.onMissing(type, number)
-		if (existed) this.noteListChange(type, number)
+		if (existed) this.onListChanged()
 	}
 
 	/** Drops targets the survey didn't come across. They were deleted, or belong to a show that's no longer open. */
@@ -68,23 +85,24 @@ class LabelBook {
 		if (!survey) return
 		this.surveys.delete(type)
 
-		for (const number of [...this.labels.get(type).keys()]) {
-			if (!survey.found.has(number)) this.missing(type, number)
-		}
-		for (const number of builtInNumbers(type)) {
-			if (!survey.found.has(String(number))) this.client.requestLabel(type, number)
-		}
-	}
+		// Eos leaves its own effects out of the count.
+		const builtIn = builtInNumbers(type)
+			.filter((number) => !survey.found.has(number))
+			.slice(0, this.limit - survey.found.size)
 
-	noteListChange(type, number) {
-		if (!labelNumbers(type, this.getConfig()).includes(Number(number))) this.onListChanged()
+		for (const number of [...this.labels.get(type).keys()]) {
+			if (!survey.found.has(number) && !builtIn.includes(number)) this.missing(type, number)
+		}
+		builtIn.forEach((number) => this.client.requestLabel(type, number))
 	}
 
 	/** Every target that exists, as { type, number } pairs in numerical order. */
 	targets() {
-		return [...this.labels].flatMap(([type, labels]) =>
-			[...labels.keys()].sort((a, b) => a - b).map((number) => ({ type, number })),
-		)
+		return LABEL_TYPES.flatMap((type) => this.numbers(type).map((number) => ({ type, number })))
+	}
+
+	numbers(type) {
+		return [...this.labels.get(type).keys()].sort((a, b) => a - b)
 	}
 
 	toVariables() {

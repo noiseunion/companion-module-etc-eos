@@ -1,5 +1,5 @@
 const { Regex } = require('@companion-module/base')
-const { DEFAULT_NUM_LABELS, EOS_PORT, EOS_PORT_SLIP } = require('./constants')
+const { ALL_LABELS, EOS_PORT, EOS_PORT_SLIP } = require('./constants')
 
 const CONNECTION_FIELDS = ['host', 'user_id', 'use_slip']
 
@@ -11,9 +11,10 @@ function getConfigFields() {
 		{
 			type: 'number',
 			id: 'num_labels',
-			label: 'Labels to poll',
-			default: DEFAULT_NUM_LABELS,
-			min: 1,
+			label: 'Labels to track (-1 for all)',
+			tooltip: 'The most groups to track, the most presets, and so on.',
+			default: ALL_LABELS,
+			min: ALL_LABELS,
 			max: 9999,
 			required: true,
 		},
@@ -21,10 +22,10 @@ function getConfigFields() {
 	]
 }
 
-/** The number of labels to poll for each type, falling back to the default when the setting isn't usable. */
-function labelsToPoll(config) {
-	const count = Math.floor(Number(config?.num_labels))
-	return Number.isFinite(count) && count > 0 ? count : DEFAULT_NUM_LABELS
+/** The most labels to track for each type. There's no limit unless the setting is a usable one. */
+function labelLimit(config) {
+	const limit = Math.floor(parseFloat(config?.num_labels))
+	return limit >= 0 ? limit : Infinity
 }
 
 function eosPort(config) {
@@ -36,4 +37,4 @@ function requiresReconnect(before, after) {
 	return CONNECTION_FIELDS.some((field) => before[field] !== after[field])
 }
 
-module.exports = { getConfigFields, labelsToPoll, eosPort, requiresReconnect }
+module.exports = { getConfigFields, labelLimit, eosPort, requiresReconnect }

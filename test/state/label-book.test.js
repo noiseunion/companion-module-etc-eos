@@ -27,7 +27,7 @@ describe('LabelBook', () => {
 		labels.found('fx', '40', '')
 		labels.found('fx', '901', 'Circle')
 		expect(client.requestLabel).toHaveBeenCalledTimes(17)
-		expect(client.requestLabel).not.toHaveBeenCalledWith('fx', 901)
+		expect(client.requestLabel).not.toHaveBeenCalledWith('fx', '901')
 	})
 
 	test('sorts targets by number', () => {
@@ -36,16 +36,62 @@ describe('LabelBook', () => {
 		expect(labels.targets().map(({ number }) => number)).toEqual(['2', '2.5', '10'])
 	})
 
-	test('says when a target outside the setting comes or goes, but not when its label changes', () => {
-		const { labels, onListChanged } = createHandlerContext({ num_labels: 10 })
-		labels.found('group', '3', 'Inside')
-		expect(onListChanged).not.toHaveBeenCalled()
-
+	test('says when a target comes or goes, but not when its label changes', () => {
+		const { labels, onListChanged } = createHandlerContext()
 		labels.found('group', '3.5', 'Decimal')
 		labels.found('group', '3.5', 'Renamed')
 		expect(onListChanged).toHaveBeenCalledTimes(1)
 		labels.missing('group', '3.5')
 		labels.missing('group', '3.5')
 		expect(onListChanged).toHaveBeenCalledTimes(2)
+	})
+
+	test('keeps built-in effects while asking for them again', () => {
+		const { labels, variables } = createHandlerContext()
+		labels.found('fx', '901', 'Circle')
+		labels.counted('fx', 0)
+		expect(variables.fx_label_901).toBe('Circle')
+	})
+
+	describe('with a limit', () => {
+		test('only asks for that many', () => {
+			const { labels, client } = createHandlerContext({ num_labels: 2 })
+			labels.counted('group', 50)
+			expect(client.requestByIndex.mock.calls).toEqual([
+				['group', 0],
+				['group', 1],
+			])
+		})
+
+		test('drops a target pushed past it by a new one', () => {
+			const { labels } = createHandlerContext({ num_labels: 2 })
+			for (const numbers of [
+				['1', '3'],
+				['1', '2'],
+			]) {
+				labels.counted('group', 5)
+				numbers.forEach((number) => labels.found('group', number, 'x'))
+			}
+			expect(labels.numbers('group')).toEqual(['1', '2'])
+		})
+
+		test('counts built-in effects towards it', () => {
+			const { labels, client } = createHandlerContext({ num_labels: 3 })
+			labels.counted('fx', 1)
+			labels.found('fx', '1', 'Mine')
+			expect(client.requestLabel.mock.calls).toEqual([
+				['fx', '901'],
+				['fx', '902'],
+			])
+		})
+
+		test('of 0 tracks nothing', () => {
+			const { labels, client } = createHandlerContext({ num_labels: 0 })
+			labels.found('fx', '1', 'Mine')
+			labels.counted('fx', 9)
+			expect(client.requestByIndex).not.toHaveBeenCalled()
+			expect(client.requestLabel).not.toHaveBeenCalled()
+			expect(labels.targets()).toEqual([])
+		})
 	})
 })

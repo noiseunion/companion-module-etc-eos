@@ -8,7 +8,7 @@ const { InstanceStatus } = require('@companion-module/base')
 const { EosModule } = require('../src/module')
 const { MockConsole } = require('./support/mock-console')
 
-const config = { host: '10.0.0.1', user_id: 1, use_slip: true, num_labels: 2 }
+const config = { host: '10.0.0.1', user_id: 1, use_slip: true, num_labels: -1 }
 
 describe('EosModule', () => {
 	let instance
@@ -89,7 +89,7 @@ describe('EosModule', () => {
 		expect(eos().addresses()).toContain('/eos/get/cp/count')
 	})
 
-	test('gives targets past the setting a variable while they exist', () => {
+	test('gives targets a variable while they exist', () => {
 		const defined = () => instance.variableDefinitions.map(({ variableId }) => variableId)
 		eos().say('/eos/out/get/group/2/list/0/5', 0, 'uid', 'Front')
 		eos().say('/eos/out/get/group/7.5/list/0/5', 1, 'uid', 'Specials')
@@ -120,8 +120,10 @@ describe('EosModule', () => {
 			await instance.configUpdated({ ...config, sub_levels: true })
 			expect(MockConsole.instances).toHaveLength(1)
 			expect(banks()).toEqual(['/eos/fader/99/config/100'])
-			expect(defined()).toContain('sub_level_2')
 
+			eos().say('/eos/out/get/sub/1/list/0/13', 0, 'uid', 'House Lights')
+			jest.advanceTimersByTime(200)
+			expect(defined()).toContain('sub_level_1')
 			eos().say('/eos/fader/99/1', 0.5)
 			eos().say('/eos/out/fader/99/1/name', 'S 1 House Lights')
 			expect(instance.variables.sub_level_1).toBe(50)
@@ -138,7 +140,7 @@ describe('EosModule', () => {
 		test('come with the type of each submaster, until it is deleted', async () => {
 			await instance.configUpdated({ ...config, sub_levels: true })
 			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH', 'Inhibitive')
-			eos().say('/eos/out/get/group/2')
+			jest.advanceTimersByTime(200)
 			expect(defined()).toContain('sub_type_2')
 			expect(instance.variables.sub_type_2).toBe('Inhibitive')
 
@@ -147,7 +149,7 @@ describe('EosModule', () => {
 			expect(instance.trackedValues()).not.toHaveProperty('sub_type_2')
 		})
 
-		test('have variables for submasters past the setting while they exist', async () => {
+		test('have variables for submasters while they exist', async () => {
 			await instance.configUpdated({ ...config, sub_levels: true })
 			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH')
 			eos().say('/eos/out/get/sub/301/list/0/13', 1, 'uid', 'Specials')
@@ -157,10 +159,18 @@ describe('EosModule', () => {
 		})
 	})
 
-	test('keeps known values when only the label count changes', async () => {
+	test('offers a button for each macro in the show', () => {
+		const macros = () => Object.keys(instance.presets).filter((id) => /^macro_[\d.]+$/.test(id))
+		expect(macros()).toEqual([])
+		eos().say('/eos/out/get/macro/12/list/0/5', 0, 'uid', 'House to half')
+		jest.advanceTimersByTime(200)
+		expect(macros()).toEqual(['macro_12'])
+	})
+
+	test('keeps known values when only the label limit changes', async () => {
 		eos().say('/eos/out/show/name', 'Christmas')
 		await instance.configUpdated({ ...config, num_labels: 3 })
-		expect(instance.variables).toMatchObject({ show_name: 'Christmas', group_label_3: '' })
+		expect(instance.variables).toMatchObject({ show_name: 'Christmas' })
 		expect(MockConsole.instances).toHaveLength(1)
 	})
 

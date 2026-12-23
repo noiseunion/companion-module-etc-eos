@@ -5,7 +5,8 @@ module.exports = {
 	EOS_PORT: 3032,
 	EOS_PORT_SLIP: 3037,
 
-	DEFAULT_NUM_LABELS: 30,
+	// For the "Labels to track" setting.
+	ALL_LABELS: -1,
 	NUM_SOFTKEYS: 12,
 
 	// Eos sorts encoder wheels into categories 0 to 6.

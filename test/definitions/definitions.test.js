@@ -30,34 +30,24 @@ describe('feedbacks', () => {
 })
 
 describe('variables', () => {
-	const ids = getVariableDefinitions({ num_labels: 5 }).map(({ variableId }) => variableId)
+	const idsFor = (config, targets) => getVariableDefinitions(config, targets).map(({ variableId }) => variableId)
 
 	test('are all unique', () => {
+		const ids = idsFor({ sub_levels: true }, [{ type: 'sub', number: '1' }])
 		expect(new Set(ids).size).toBe(ids.length)
 	})
 
-	test('define as many labels as are polled', () => {
-		expect(ids).toEqual(
-			expect.arrayContaining([
-				'group_label_5',
-				'preset_label_5',
-				'macro_label_5',
-				'ip_label_5',
-				'fp_label_5',
-				'cp_label_5',
-				'bp_label_5',
-				'sub_label_5',
-				'fx_label_5',
-				'fx_label_901',
-				'fx_label_918',
-			]),
-		)
-		expect(ids).not.toContain('group_label_6')
+	test('only include labels for what is in the show', () => {
+		const labels = idsFor({}, [
+			{ type: 'group', number: '7.5' },
+			{ type: 'fx', number: '901' },
+		]).filter((id) => /^[a-z]+_label_[\d.]+$/.test(id) && !id.startsWith('softkey'))
+		expect(labels).toEqual(['group_label_7.5', 'fx_label_901'])
 	})
 })
 
 describe('presets', () => {
-	const presets = Object.values(getPresetDefinitions(3))
+	const presets = Object.values(getPresetDefinitions(['1', '20']))
 
 	test('only use actions and feedbacks that exist', () => {
 		const actions = Object.keys(getActionDefinitions())
@@ -69,7 +59,8 @@ describe('presets', () => {
 	})
 
 	test('only show variables that exist', () => {
-		const ids = getVariableDefinitions({ num_labels: 3 }).map(({ variableId }) => variableId)
+		const targets = ['1', '20'].map((number) => ({ type: 'macro', number }))
+		const ids = getVariableDefinitions({}, targets).map(({ variableId }) => variableId)
 		const shown = presets.flatMap(({ style }) => [...style.text.matchAll(/\$\(([^:]+):([^)]+)\)/g)])
 		expect(shown.length).toBeGreaterThan(0)
 		for (const [, module, id] of shown) {

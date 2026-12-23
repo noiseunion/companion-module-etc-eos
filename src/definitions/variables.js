@@ -1,6 +1,5 @@
-const { LABEL_TYPES, NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = require('../constants')
+const { NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = require('../constants')
 const { variableId: labelId } = require('../state/label-book')
-const { labelNumbers } = require('../state/label-numbers')
 const { variableId: submasterLevelId } = require('../state/submaster-levels')
 const { variableId: submasterTypeId } = require('../state/submaster-types')
 const { WHEEL_PARAMETERS } = require('./wheel-parameters')
@@ -53,27 +52,21 @@ const SOFTKEY_VARIABLES = numbersTo(NUM_SOFTKEYS).map((key) =>
 	variable(`softkey_label_${key}`, `Soft key ${key}'s label`),
 )
 
-function labelVariables(config, targets) {
-	const always = LABEL_TYPES.flatMap((type) => labelNumbers(type, config).map((number) => ({ type, number })))
-	const variables = [...always, ...targets].map(({ type, number }) =>
-		variable(labelId(type, number), `${type} ${number}'s label`),
-	)
-	return [...new Map(variables.map((each) => [each.variableId, each])).values()]
+function labelVariables(targets) {
+	return targets.map(({ type, number }) => variable(labelId(type, number), `${type} ${number}'s label`))
 }
 
 function submasterVariables(config, targets) {
 	if (!config.sub_levels) return []
-	const existing = targets.filter(({ type }) => type === 'sub').map(({ number }) => Number(number))
-	return [...new Set([...labelNumbers('sub', config), ...existing])].flatMap((number) => [
-		variable(submasterLevelId(number), `sub ${number}'s level in percent`),
-		variable(submasterTypeId(number), `sub ${number}'s type`),
-	])
+	return targets
+		.filter(({ type }) => type === 'sub')
+		.flatMap(({ number }) => [
+			variable(submasterLevelId(number), `sub ${number}'s level in percent`),
+			variable(submasterTypeId(number), `sub ${number}'s type`),
+		])
 }
 
-/**
- * Labels up to the "Labels to poll" setting always have a variable, so buttons can count on them.
- * Any others get one while they exist.
- */
+/** @param targets  What's in the show. Labels only have a variable while their target exists. */
 function getVariableDefinitions(config, targets = []) {
 	return [
 		...CUE_VARIABLES,
@@ -81,7 +74,7 @@ function getVariableDefinitions(config, targets = []) {
 		...PARAMETER_VARIABLES,
 		...CATEGORY_VARIABLES,
 		...SOFTKEY_VARIABLES,
-		...labelVariables(config, targets),
+		...labelVariables(targets),
 		...submasterVariables(config, targets),
 	]
 }
