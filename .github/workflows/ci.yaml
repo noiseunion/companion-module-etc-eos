@@ -7,10 +7,10 @@ on:
 permissions:
   contents: read
 
-# Only the latest push to a branch or pull request matters.
+# Only the latest push to a branch or pull request matters, unless it could be partway through a release.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !contains(fromJSON('["refs/heads/develop", "refs/heads/main"]'), github.ref) }}
 
 jobs:
   lint:
@@ -48,6 +48,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      # Every beta gets its own number, because Companion won't import a version it already has.
+      - name: Set the version
+        if: github.repository == 'noiseunion/companion-module-etc-eos'
+        env:
+          SUFFIX: ${{ github.ref == 'refs/heads/main' && 'release' || format('beta.{0}', github.run_number) }}
+        run: npm pkg set version="$(npm pkg get version | tr -d '"')-noiseunion.$SUFFIX"
       - run: yarn package
       # Download this from the run's summary page to try a build in Companion.
       - uses: actions/upload-artifact@v4
@@ -55,3 +61,43 @@ jobs:
           name: etc-eos-module
           path: etc-eos-*.tgz
           if-no-files-found: error
+
+  release:
+    name: Release
+    needs: package
+    if: >-
+      github.repository == 'noiseunion/companion-module-etc-eos' && github.event_name == 'push' &&
+      (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: etc-eos-module
+      - name: Read the version
+        run: |
+          file=$(ls etc-eos-*.tgz)
+          version=${file#etc-eos-}
+          echo "VERSION=${version%.tgz}" >> "$GITHUB_ENV"
+
+      # There's one beta release, which always holds the latest build of develop.
+      - name: Replace the beta
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          if gh release view beta > /dev/null 2>&1; then gh release delete beta --yes --cleanup-tag; fi
+          gh release create beta etc-eos-*.tgz --prerelease --target "$GITHUB_SHA" \
+            --title "Beta: $VERSION" --notes "The latest build of develop. Import the .tgz on Companion's Modules page."
+
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::warning::$VERSION is already released. Raise the version in package.json to release again."
+            exit 0
+          fi
+          gh release create "v$VERSION" etc-eos-*.tgz --latest --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

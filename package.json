@@ -1,6 +1,6 @@
 {
 	"name": "etc-eos",
-	"version": "2.4.0-noiseunion.4",
+	"version": "2.4.0",
 	"main": "src/main.js",
 	"scripts": {
 		"lint": "eslint .",

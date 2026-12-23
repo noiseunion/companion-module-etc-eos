@@ -62,7 +62,19 @@ We follow [semver](https://semver.org). The number goes up once per release, not
 - **Minor** if it adds features.
 - **Patch** if it only fixes bugs.
 
-Leave the version alone in feature and fix commits. Set it in a commit of its own when a batch of work is finished and ready to build. Builds made before a release get a suffix that counts up, such as `2.4.0-noiseunion.2`.
+Leave the version alone in feature and fix commits. `package.json` holds the version we're working towards. Raise it in a commit of its own, straight after a release.
+
+## Releases
+
+GitHub Actions builds these once the checks pass. Don't add the suffixes by hand.
+
+| Branch    | What it's for              | Release                                                                                 |
+| --------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| `develop` | Finished work, for testing | **Beta**, such as `2.4.0-noiseunion.beta.57`. Each push replaces the one before.        |
+| `main`    | What people should install | **Latest**, such as `2.4.0-noiseunion.release`. One for each version in `package.json`. |
+| `master`  | A copy of bitfocus's       | None                                                                                    |
+
+Send pull requests to `develop`. To release, merge `develop` into `main`.
 
 ## Pull requests
 
