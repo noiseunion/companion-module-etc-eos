@@ -52,6 +52,11 @@ class EosClient {
 		this.send(`/eos/get/cue/${list}/${number}/0`)
 	}
 
+	/** Sets up a bank of faders. Eos reports their names and levels from then on, until the next reset. */
+	createFaderBank(bank, count) {
+		this.send(`/eos/fader/${bank}/config/${count}`)
+	}
+
 	// Command line and keys
 
 	command(text, { clear = true, run = true } = {}) {

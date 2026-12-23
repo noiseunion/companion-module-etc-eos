@@ -48,6 +48,8 @@ The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, othe
 
 The module finds every group, preset, macro, palette, submaster and effect in the show by itself. The **Labels to poll** setting decides how many label variables always exist, even when there's nothing in the show with that number. For example, 30 means `group_label_1` to `group_label_30` can always be used on a button. Anything else in the show gets a variable while it exists.
 
+Turn on **Track submaster levels** to get a `sub_level_X` variable for each submaster. It's off by default, because Eos then reports 100 faders each time a different channel is selected.
+
 ## Actions
 
 While it's not practical to create specific actions for every possible command available in your light console, some common actions/keys have been added, although the **Custom Command** action is the most flexible.
@@ -280,6 +282,12 @@ These work the same way:
 | fx_label_X  | Effect labels            |
 
 One with no label shows as a single space, and one that doesn't exist is empty. The effects that come with Eos, from 901 to 918, always have variables.
+
+## Submaster levels
+
+With **Track submaster levels** turned on, `sub_level_X` holds each submaster's level as a percentage from 0 to 100, ready for a gauge on a button. A submaster needs to be on one of the first 100 faders in Eos. Otherwise its level is empty, because Eos only reports levels for faders.
+
+`sub_type_X` holds the kind of submaster, such as `Additive` or `Inhibitive`, so a gauge can use a different color for each.
 
 ## Feedbacks
 

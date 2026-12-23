@@ -49,6 +49,10 @@ describe('EosClient', () => {
 		expect(sentBy((client) => client.requestByIndex('cp', 0))).toEqual(['/eos/get/cp/index/0'])
 	})
 
+	test('sets up a fader bank', () => {
+		expect(sentBy((client) => client.createFaderBank(99, 100))).toEqual(['/eos/fader/99/config/100'])
+	})
+
 	test("requests a cue's details", () => {
 		expect(sentBy((client) => client.requestCue('1', '51.1'))).toEqual(['/eos/get/cue/1/51.1/0'])
 	})

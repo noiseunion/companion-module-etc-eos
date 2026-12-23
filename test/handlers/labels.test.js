@@ -4,10 +4,17 @@ describe('labels', () => {
 	test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp', 'sub', 'fx'])('tracks %s labels', (type) => {
 		const { receive, variables } = createHandlerContext()
 		receive(`/eos/out/get/${type}/3/list/0/5`, 0, 'uid', 'Front')
-		expect(variables).toEqual({ [`${type}_label_3`]: 'Front' })
+		expect(variables).toMatchObject({ [`${type}_label_3`]: 'Front' })
 
 		receive(`/eos/out/get/${type}/3`)
-		expect(variables).toEqual({ [`${type}_label_3`]: '' })
+		expect(variables).toMatchObject({ [`${type}_label_3`]: '' })
+	})
+
+	test.each(['Additive', 'Inhibitive'])('tells when a submaster is %s', (type) => {
+		const { receive, variables } = createHandlerContext()
+		// As sent by Eos 3.3.10.
+		receive('/eos/out/get/sub/1/list/0/13', 0, 'uid', 'House Lights', type, 'Proportional', true, false, true)
+		expect(variables).toEqual({ sub_label_1: 'House Lights', sub_type_1: type })
 	})
 
 	test('tells an unnamed palette from one that does not exist', () => {

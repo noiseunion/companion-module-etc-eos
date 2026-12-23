@@ -17,4 +17,8 @@ module.exports = {
 
 	// Eos keeps its built-in effects here, well above the numbers people use for their own.
 	BUILT_IN_EFFECTS: { first: 901, last: 918 },
+
+	// A high bank number, to stay clear of banks people set up with custom OSC buttons.
+	FADER_BANK: 99,
+	FADER_COUNT: 100,
 }

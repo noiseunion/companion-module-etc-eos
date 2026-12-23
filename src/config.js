@@ -17,6 +17,7 @@ function getConfigFields() {
 			max: 9999,
 			required: true,
 		},
+		{ type: 'checkbox', id: 'sub_levels', label: 'Track submaster levels', default: false, width: 12 },
 	]
 }
 
