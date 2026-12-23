@@ -119,6 +119,13 @@ describe('EosModule', () => {
 		expect(MockConsole.instances).toHaveLength(1)
 	})
 
+	test('waits for the console before asking for labels again', async () => {
+		eos().drop()
+		eos().received = []
+		await instance.configUpdated({ ...config, num_labels: 3 })
+		expect(eos().received).toEqual([])
+	})
+
 	test('does nothing when the settings are unchanged', async () => {
 		const sent = eos().received.length
 		await instance.configUpdated({ ...config })
@@ -153,10 +160,21 @@ describe('EosModule', () => {
 		expect(errors()).toEqual(['Error: broken'])
 	})
 
-	test('reports losing the console', () => {
+	test('reports losing the console, but not each failed attempt to reconnect', () => {
 		eos().drop()
 		expect(status()).toBe(InstanceStatus.Disconnected)
 		expect(instance.checkedFeedbacks.at(-1)).toBe('connected')
+
+		instance.checkedFeedbacks = []
+		eos().drop()
+		expect(instance.checkedFeedbacks).toEqual([])
+	})
+
+	test.each(['', 'eos/ping'])('explains why it did not send to "%s"', (address) => {
+		eos().received = []
+		instance.send(address)
+		expect(eos().received).toEqual([])
+		expect(instance.logs.at(-1)).toMatchObject({ level: 'warn' })
 	})
 
 	test('asks for an address when there is none', async () => {

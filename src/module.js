@@ -196,6 +196,10 @@ class EosModule extends InstanceBase {
 
 	send(address, args = []) {
 		if (!this.connection) return
+		if (!address.startsWith('/')) {
+			this.log('warn', `Not sending "${address}". An OSC path has to start with "/".`)
+			return
+		}
 		this.log('debug', `Sending ${address} ${JSON.stringify(args)}`)
 		this.connection.send(address, args)
 	}
