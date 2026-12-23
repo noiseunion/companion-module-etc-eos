@@ -44,7 +44,7 @@ You should use a different **User ID** if someone will be running your console w
 
 _A User ID of `-1` refers to whichever user the console is currently set to._
 
-The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, otherwise it will use port 3032. This is a new option since EOS 3.1 for 3rd party connections.
+The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, otherwise it will use port 3032. This is a new option since EOS 3.1 for 3rd party connections. Leave it off for older versions, which don't have that port.
 
 The module finds every group, preset, macro, palette, submaster and effect in the show by itself. The **Labels to poll** setting decides how many label variables always exist, even when there's nothing in the show with that number. For example, 30 means `group_label_1` to `group_label_30` can always be used on a button. Anything else in the show gets a variable while it exists.
 

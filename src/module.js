@@ -1,4 +1,5 @@
 const { InstanceBase, InstanceStatus } = require('@companion-module/base')
+const { translateMessage } = require('./compat')
 const { getConfigFields, labelsToPoll, eosPort, requiresReconnect } = require('./config')
 const { getActionDefinitions } = require('./definitions/actions')
 const { getFeedbackDefinitions } = require('./definitions/feedbacks')
@@ -183,7 +184,7 @@ class EosModule extends InstanceBase {
 	receive(message) {
 		this.log('debug', `Received ${message.address} ${JSON.stringify(message.args)}`)
 		try {
-			this.router.dispatch(message)
+			this.router.dispatch(translateMessage(message))
 		} catch (error) {
 			this.log('error', `Could not handle ${message.address}: ${error.message}`)
 		}

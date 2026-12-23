@@ -15,6 +15,7 @@ To try a change on a real console, run `yarn package` and import the `.tgz` on C
 
 - **One job per file.** If you need "and" to describe a file, split it.
 - **Put code where it belongs.** Handlers react to messages from Eos. `EosClient` sends them. Definitions describe what Companion shows. `module.js` only connects the parts.
+- **Keep differences between Eos versions in `src/compat`.** Everything else is written for Eos 3.
 - **Pass in what you need.** Handlers get their dependencies as arguments, and shouldn't reach into the module.
 - **Let the tools settle style.** ESLint and Prettier decide. If a lint rule gets in the way, simplify the code before disabling the rule.
 - **Comment on why, not what.** Quirks in how Eos behaves are worth a comment.

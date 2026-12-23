@@ -56,6 +56,17 @@ describe('EosModule', () => {
 		expect(eos().addresses().at(-1)).toBe('/eos/key/live')
 	})
 
+	test('understands encoders from Eos 2', () => {
+		eos().say('/eos/out/active/wheel/1', 'Intens  [100]', 1)
+		eos().say('/eos/out/active/wheel/2', 'Pan  [10]', 2)
+		jest.advanceTimersByTime(100)
+		expect(instance.variables).toMatchObject({
+			cat1_wheel_1_label: 'Intens',
+			cat2_wheel_1_label: 'Pan',
+			enc_pan_floatval: '10.000',
+		})
+	})
+
 	test('sends nothing when a channel is selected, since Eos sends the changes itself', () => {
 		eos().received = []
 		eos().say('/eos/out/active/chan', '51  [74] 1st Electric Rogue @ 136')
