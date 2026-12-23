@@ -53,6 +53,16 @@ Start the message with a type:
 
 For example, `fix: update CIE values regardless of case`.
 
+## Versions
+
+We follow [semver](https://semver.org). The number goes up once per release, not once per change:
+
+- **Major** if anything in the release breaks people's buttons.
+- **Minor** if it adds features.
+- **Patch** if it only fixes bugs.
+
+Leave the version alone in feature and fix commits. Set it in a commit of its own when a batch of work is finished and ready to build. Builds made before a release get a suffix that counts up, such as `2.4.0-noiseunion.2`.
+
 ## Pull requests
 
 - Keep each one to a single change. Send refactoring separately from features and fixes.
