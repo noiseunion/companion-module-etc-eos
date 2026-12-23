@@ -1,4 +1,5 @@
 const { FADER_BANK, FADER_COUNT } = require('../constants')
+const { changedValues } = require('./changed-values')
 
 // Eos names a submaster's fader "S 1 House Lights".
 const SUBMASTER = /^S ([\d.]+)(?: |$)/
@@ -45,13 +46,9 @@ class SubmasterLevels {
 			if (submaster && level !== undefined) levels[variableId(submaster)] = Math.round(level * 100)
 		}
 
-		const gone = Object.keys(this.levels).filter((id) => !(id in levels))
-		const changed = Object.entries(levels).filter(([id, level]) => this.levels[id] !== level)
+		const changes = changedValues(this.levels, levels)
 		this.levels = levels
-
-		if (gone.length + changed.length > 0) {
-			this.store.publish({ ...Object.fromEntries(gone.map((id) => [id, ''])), ...Object.fromEntries(changed) })
-		}
+		if (Object.keys(changes).length > 0) this.store.publish(changes)
 	}
 
 	toVariables() {

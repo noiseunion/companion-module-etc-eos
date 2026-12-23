@@ -1,5 +1,4 @@
 const { MessageRouter } = require('../osc/router')
-const { registerChannel } = require('./channel')
 const { registerColor } = require('./color')
 const { registerCommandLine } = require('./command-line')
 const { registerCueTimecode } = require('./cue-timecode')
@@ -18,7 +17,6 @@ const HANDLERS = [
 	registerSoftkeys,
 	registerCommandLine,
 	registerMacros,
-	registerChannel,
 	registerLabels,
 	registerFaders,
 	registerColor,

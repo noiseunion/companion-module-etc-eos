@@ -36,7 +36,6 @@ function createHandlerContext(config = {}) {
 		timers: new Timers(),
 		sync: { start: jest.fn() },
 		checkFeedbacks: jest.fn(),
-		onChannelChanged: jest.fn(),
 	}
 	const router = createRouter(context)
 	const receive = (address, ...values) => router.dispatch({ address, args: values.map((value) => ({ value })) })

@@ -3,7 +3,7 @@ const { getConfigFields, labelsToPoll, eosPort, requiresReconnect } = require('.
 const { getActionDefinitions } = require('./definitions/actions')
 const { getFeedbackDefinitions } = require('./definitions/feedbacks')
 const { getPresetDefinitions } = require('./definitions/presets')
-const { getVariableDefinitions, blankValues, blankEncoderValues } = require('./definitions/variables')
+const { getVariableDefinitions, blankValues } = require('./definitions/variables')
 const { createRouter } = require('./handlers')
 const { EosClient } = require('./osc/client')
 const { EosConnection } = require('./osc/connection')
@@ -81,7 +81,10 @@ class EosModule extends InstanceBase {
 			timecodes: this.timecodes,
 			submasterLevels: this.submasterLevels,
 			getConfig,
-			onReset: () => checkFeedbacks('pending_cue', 'active_cue', 'previous_cue', 'connected', 'macroisfired'),
+			onReset: () => {
+				this.resetEncoders()
+				checkFeedbacks('pending_cue', 'active_cue', 'previous_cue', 'connected', 'macroisfired')
+			},
 		})
 		this.router = createRouter({
 			client: this.client,
@@ -95,7 +98,6 @@ class EosModule extends InstanceBase {
 			timers: this.timers,
 			getConfig,
 			checkFeedbacks,
-			onChannelChanged: () => this.resetEncoders(),
 		})
 	}
 
@@ -165,6 +167,13 @@ class EosModule extends InstanceBase {
 		if (changed) this.checkFeedbacks('connected')
 	}
 
+	/** Eos is about to send every wheel again. */
+	resetEncoders() {
+		this.timers.cancel('wheels')
+		this.wheels.clear()
+		this.store.publish(this.wheels.changes())
+	}
+
 	send(address, args = []) {
 		if (!this.connection) return
 		this.log('debug', `Sending ${address} ${JSON.stringify(args)}`)
@@ -178,14 +187,6 @@ class EosModule extends InstanceBase {
 		} catch (error) {
 			this.log('error', `Could not handle ${message.address}: ${error.message}`)
 		}
-	}
-
-	/** The wheels belong to the selected channel, so start over when it changes. */
-	resetEncoders() {
-		this.timers.cancel('wheels')
-		this.wheels.clear()
-		this.store.publish(blankEncoderValues())
-		this.sync.refresh()
 	}
 }
 

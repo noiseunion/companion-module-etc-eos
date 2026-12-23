@@ -48,7 +48,7 @@ The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, othe
 
 The module finds every group, preset, macro, palette, submaster and effect in the show by itself. The **Labels to poll** setting decides how many label variables always exist, even when there's nothing in the show with that number. For example, 30 means `group_label_1` to `group_label_30` can always be used on a button. Anything else in the show gets a variable while it exists.
 
-Turn on **Track submaster levels** to get a `sub_level_X` variable for each submaster. It's off by default, because Eos then reports 100 faders each time a different channel is selected.
+Turn on **Track submaster levels** to get a `sub_level_X` variable for each submaster. It's off by default, because Eos then reports on 100 faders.
 
 ## Actions
 

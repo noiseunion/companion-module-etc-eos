@@ -66,18 +66,6 @@ describe('command line', () => {
 	})
 })
 
-describe('channel', () => {
-	test('reports each change of channel once', () => {
-		const { receive, onChannelChanged } = createHandlerContext()
-		receive('/eos/out/active/chan', '50  [100] Fresnel')
-		receive('/eos/out/active/chan', '50  [75] Fresnel')
-		receive('/eos/out/active/chan', '51  [100] Fresnel')
-		receive('/eos/out/active/chan', '')
-		receive('/eos/out/active/chan')
-		expect(onChannelChanged.mock.calls).toEqual([['50'], ['51'], ['0']])
-	})
-})
-
 describe('macros', () => {
 	beforeEach(() => jest.useFakeTimers())
 	afterEach(() => jest.useRealTimers())

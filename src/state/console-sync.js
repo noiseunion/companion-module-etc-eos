@@ -10,15 +10,12 @@ class ConsoleSync {
 		this.onReset = onReset
 	}
 
-	/** Requests everything. For a new connection, or a different show. */
+	/**
+	 * Requests everything. For a new connection, or a different show.
+	 *
+	 * After this, Eos sends changes as they happen. Selecting a channel is one of those, so it doesn't need another request.
+	 */
 	start() {
-		this.refresh()
-		this.labels.surveyAll()
-		this.timecodes.refresh()
-	}
-
-	/** Requests everything but labels, which don't depend on the selected channel. Eos tells us when they change. */
-	refresh() {
 		this.store.reset()
 		this.onReset()
 
@@ -27,6 +24,8 @@ class ConsoleSync {
 		this.client.subscribe()
 		this.client.requestVersion()
 		this.submasterLevels.follow()
+		this.labels.surveyAll()
+		this.timecodes.refresh()
 	}
 }
 
