@@ -27,6 +27,7 @@ Needs Node.js 22 or later, and [Corepack](https://github.com/nodejs/corepack) fo
 | `src/module.js`    | Follows Companion's lifecycle, and wires the parts together      |
 | `src/config.js`    | The module's settings                                            |
 | `src/osc/`         | Talking to Eos: the connection, framing, routing and commands    |
+| `src/compat/`      | Translating messages from other versions of Eos                  |
 | `src/handlers/`    | Reacting to messages from Eos, with one file per kind of message |
 | `src/parsers/`     | Turning Eos's text into values                                   |
 | `src/state/`       | What we know about the console                                   |

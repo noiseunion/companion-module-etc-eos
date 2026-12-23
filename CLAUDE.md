@@ -36,6 +36,12 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - When the selection changes, Eos sends the wheels that changed, and a nameless one (`'  [0]'`) for each that no longer applies.
 - Command line errors arrive as text in the command line, written as either `Error:` or `Error :`.
 
+## Other versions of Eos
+
+Handlers and parsers are written for the messages Eos 3 sends. When another version sends something different, add a translation under `src/compat/<version>` and list it in `src/compat/index.js`. Don't check versions anywhere else.
+
+Eos 2.9 sends a wheel's text and category, but not its level. It also has no SLIP port, so "Use TCP SLIP" has to be off.
+
 ## Watch out for
 
 - IDs for actions, feedbacks, variables, options and settings are a public API. See CONTRIBUTING.md.
