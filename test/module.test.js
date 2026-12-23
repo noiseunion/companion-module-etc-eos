@@ -124,6 +124,18 @@ describe('EosModule', () => {
 			)
 		})
 
+		test('come with the type of each submaster, until it is deleted', async () => {
+			await instance.configUpdated({ ...config, sub_levels: true })
+			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH', 'Inhibitive')
+			eos().say('/eos/out/get/group/2')
+			expect(defined()).toContain('sub_type_2')
+			expect(instance.variables.sub_type_2).toBe('Inhibitive')
+
+			eos().say('/eos/out/get/sub/2')
+			expect(instance.variables.sub_type_2).toBe('')
+			expect(instance.trackedValues()).not.toHaveProperty('sub_type_2')
+		})
+
 		test('have variables for submasters past the setting while they exist', async () => {
 			await instance.configUpdated({ ...config, sub_levels: true })
 			eos().say('/eos/out/get/sub/2/list/0/13', 0, 'uid', 'FOH')

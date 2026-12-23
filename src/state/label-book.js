@@ -13,12 +13,16 @@ const variableId = (type, number) => `${type}_label_${number}`
  * including decimals, without asking for ones that don't exist. Numbers are kept as strings, as they are in addresses.
  */
 class LabelBook {
-	/** @param onListChanged  Called when a target outside the "Labels to poll" range comes or goes. */
-	constructor({ client, store, getConfig, onListChanged }) {
+	/**
+	 * @param onListChanged  Called when a target outside the "Labels to poll" range comes or goes.
+	 * @param onMissing      Called with the type and number of a target that doesn't exist, or no longer does.
+	 */
+	constructor({ client, store, getConfig, onListChanged, onMissing }) {
 		this.client = client
 		this.store = store
 		this.getConfig = getConfig
 		this.onListChanged = onListChanged
+		this.onMissing = onMissing
 		this.labels = new Map(LABEL_TYPES.map((type) => [type, new Map()]))
 		this.surveys = new Map()
 	}
@@ -54,6 +58,7 @@ class LabelBook {
 	missing(type, number) {
 		const existed = this.labels.get(type).delete(number)
 		this.store.publish({ [variableId(type, number)]: '' })
+		this.onMissing(type, number)
 		if (existed) this.noteListChange(type, number)
 	}
 

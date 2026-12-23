@@ -287,6 +287,8 @@ One with no label shows as a single space, and one that doesn't exist is empty. 
 
 With **Track submaster levels** turned on, `sub_level_X` holds each submaster's level as a percentage from 0 to 100, ready for a gauge on a button. A submaster needs to be on one of the first 100 faders in Eos. Otherwise its level is empty, because Eos only reports levels for faders.
 
+`sub_type_X` holds the kind of submaster, such as `Additive` or `Inhibitive`, so a gauge can use a different color for each.
+
 ## Feedbacks
 
 Feedbacks let a button's style change when something happens. There are three feedbacks available:

@@ -5,14 +5,17 @@ const TYPES = LABEL_TYPES.join('|')
 const isSingleTarget = (value) => /^[\d.]+$/.test(String(value))
 
 /** Tracks the labels of groups, presets, macros, palettes, submasters and effects. */
-function registerLabels(router, { client, labels }) {
+function registerLabels(router, { client, labels, submasterTypes }) {
 	router.on(new RegExp(`^/eos/out/get/(${TYPES})/count$`), ({ params: [type], values: [count] }) =>
 		labels.counted(type, count),
 	)
 
 	router.on(
 		new RegExp(`^/eos/out/get/(${TYPES})/([\\d.]+)/list/[\\d.]+/[\\d.]+$`),
-		({ params: [type, number], values }) => labels.found(type, number, values[2]),
+		({ params: [type, number], values: [, , label, submasterType] }) => {
+			labels.found(type, number, label)
+			if (type === 'sub') submasterTypes.found(number, submasterType)
+		},
 	)
 
 	// Eos answers without a list when the target doesn't exist.

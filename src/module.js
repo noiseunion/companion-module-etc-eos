@@ -12,6 +12,7 @@ const { CueTimecodes } = require('./state/cue-timecodes')
 const { LabelBook } = require('./state/label-book')
 const { StateStore } = require('./state/store')
 const { SubmasterLevels } = require('./state/submaster-levels')
+const { SubmasterTypes } = require('./state/submaster-types')
 const { Timers } = require('./state/timers')
 const { WheelBank } = require('./state/wheel-bank')
 
@@ -57,11 +58,15 @@ class EosModule extends InstanceBase {
 		this.wheels = new WheelBank()
 		this.store = new StateStore((values) => this.setVariableValues(values))
 		this.client = new EosClient((address, args) => this.send(address, args))
+		this.submasterTypes = new SubmasterTypes({ store: this.store })
 		this.labels = new LabelBook({
 			client: this.client,
 			store: this.store,
 			getConfig,
 			onListChanged: () => this.timers.restart('labels', () => this.defineVariables(), LIST_SETTLE_MS),
+			onMissing: (type, number) => {
+				if (type === 'sub') this.submasterTypes.missing(number)
+			},
 		})
 		this.timecodes = new CueTimecodes({ client: this.client, store: this.store })
 		this.submasterLevels = new SubmasterLevels({
@@ -85,6 +90,7 @@ class EosModule extends InstanceBase {
 			labels: this.labels,
 			timecodes: this.timecodes,
 			submasterLevels: this.submasterLevels,
+			submasterTypes: this.submasterTypes,
 			wheels: this.wheels,
 			timers: this.timers,
 			getConfig,
@@ -114,7 +120,11 @@ class EosModule extends InstanceBase {
 
 	/** What we know regardless of the selected channel. */
 	trackedValues() {
-		return { ...this.labels.toVariables(), ...this.submasterLevels.toVariables() }
+		return {
+			...this.labels.toVariables(),
+			...this.submasterLevels.toVariables(),
+			...this.submasterTypes.toVariables(),
+		}
 	}
 
 	connect() {

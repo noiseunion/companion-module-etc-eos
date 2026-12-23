@@ -2,6 +2,7 @@ const { LABEL_TYPES, NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = req
 const { variableId: labelId } = require('../state/label-book')
 const { labelNumbers } = require('../state/label-numbers')
 const { variableId: submasterLevelId } = require('../state/submaster-levels')
+const { variableId: submasterTypeId } = require('../state/submaster-types')
 const { WHEEL_PARAMETERS } = require('./wheel-parameters')
 
 const variable = (variableId, name) => ({ variableId, name })
@@ -60,12 +61,13 @@ function labelVariables(config, targets) {
 	return [...new Map(variables.map((each) => [each.variableId, each])).values()]
 }
 
-function submasterLevelVariables(config, targets) {
+function submasterVariables(config, targets) {
 	if (!config.sub_levels) return []
 	const existing = targets.filter(({ type }) => type === 'sub').map(({ number }) => Number(number))
-	return [...new Set([...labelNumbers('sub', config), ...existing])].map((number) =>
+	return [...new Set([...labelNumbers('sub', config), ...existing])].flatMap((number) => [
 		variable(submasterLevelId(number), `sub ${number}'s level in percent`),
-	)
+		variable(submasterTypeId(number), `sub ${number}'s type`),
+	])
 }
 
 /**
@@ -80,7 +82,7 @@ function getVariableDefinitions(config, targets = []) {
 		...CATEGORY_VARIABLES,
 		...SOFTKEY_VARIABLES,
 		...labelVariables(config, targets),
-		...submasterLevelVariables(config, targets),
+		...submasterVariables(config, targets),
 	]
 }
 
