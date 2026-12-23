@@ -4,7 +4,19 @@
 
 Controls ETC Eos family consoles from [Bitfocus Companion](https://bitfocus.io/companion).
 
-See [HELP.md](./companion/HELP.md) for how to use it, and [LICENSE](./LICENSE).
+Download a build from [Releases](https://github.com/noiseunion/companion-module-etc-eos/releases), and import the `.tgz` on Companion's **Modules** page.
+
+## Documentation
+
+| Read                                 | For                                                       |
+| ------------------------------------ | --------------------------------------------------------- |
+| [HELP.md](./companion/HELP.md)       | Setting it up and using it. Companion shows this too      |
+| [reference.md](./docs/reference.md)  | Every setting, action, feedback and variable, with its ID |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Changing the code, testing it, and releases               |
+| [docs/agents.md](./docs/agents.md)   | AI assistants helping someone use the module              |
+| [AGENTS.md](./AGENTS.md)             | AI assistants changing the code                           |
+
+See [LICENSE](./LICENSE) for the license.
 
 ## Development
 
@@ -20,6 +32,7 @@ Needs Node.js 22 or later, and [Corepack](https://github.com/nodejs/corepack) fo
 | `yarn lint`          | Runs ESLint                                               |
 | `yarn format`        | Formats everything with Prettier                          |
 | `yarn check`         | Runs everything CI checks                                 |
+| `yarn docs`          | Rebuilds the reference                                    |
 | `yarn package`       | Builds a `.tgz` to import on Companion's **Modules** page |
 
 ## How it fits together

@@ -81,7 +81,7 @@ Send pull requests to `develop`. To release, merge `develop` into `main`.
 - Keep each one to a single change. Send refactoring separately from features and fixes.
 - Say what changed and why. A couple of sentences is usually enough.
 - Say whether you tested on a real console, and which Eos version.
-- Update `companion/HELP.md` if users will notice the change.
+- Update `companion/HELP.md` if users will notice the change, and run `yarn docs`.
 - CI has to pass.
 
 ## Licensing
