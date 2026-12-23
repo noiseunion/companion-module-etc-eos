@@ -83,6 +83,13 @@ describe('cues', () => {
 		expect(client.requestCue.mock.calls).toEqual([['1', '1']])
 	})
 
+	test.each(['pending', 'previous'])('keeps the %s cue when Eos only sends its progress', (type) => {
+		const { receive, variables } = createHandlerContext()
+		receive(`/eos/out/${type}/cue/1/2`)
+		receive(`/eos/out/${type}/cue`, 0.5)
+		expect(variables).toMatchObject({ [`cue_${type}_list`]: '1', [`cue_${type}_num`]: '2' })
+	})
+
 	test.each(['pending', 'previous'])('clears the %s cue when there is none', (type) => {
 		const { receive, variables } = createHandlerContext()
 		receive(`/eos/out/${type}/cue/1/2`)

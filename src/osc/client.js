@@ -74,7 +74,7 @@ class EosClient {
 
 	// Command line and keys
 
-	command(text, { clear = true, run = true } = {}) {
+	command(text, { clear = true, run = true }) {
 		this.send(clear ? '/eos/newcmd' : '/eos/cmd', [string(run ? `${text}#` : text)])
 	}
 

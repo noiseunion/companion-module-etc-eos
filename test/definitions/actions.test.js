@@ -16,6 +16,9 @@ async function run(action, options = {}) {
 test.each([
 	['custom_cmd', { before: 'clear', cmd: 'Chan $(this:number)', after: 'run' }, '/eos/newcmd', [string('Chan 12#')]],
 	['custom_cmd', { before: 'keep', cmd: 'At 50', after: 'add' }, '/eos/cmd', [string('At 50')]],
+	['custom_cmd', { before: 'clear', after: 'run' }, '/eos/newcmd', [string('#')]],
+	['custom_osc', {}, '', []],
+	['send_multiple', {}, '', []],
 	['custom_osc', { osc_path: '/eos/key/$(this:number)' }, '/eos/key/12', []],
 	['send_multiple', { osc_path: '/eos/x', osc_args: '1.5 $(this:number)' }, '/eos/x', [float(1.5), int(12)]],
 	['blackout', {}, '/eos/key/blackout', []],
@@ -35,6 +38,7 @@ test.each([
 	['ds_open', { bank: '1', type: 'cp', count: 'abc', flexi: true }, undefined, []],
 	['ds_page', { bank: '1', direction: 'next' }, '/eos/ds/1/page/1', []],
 	['ds_page', { bank: '1', direction: 'previous' }, '/eos/ds/1/page/-1', []],
+	['ds_page', { bank: '', direction: 'next' }, undefined, []],
 	['ds_press', { bank: '1', number: '$(this:number)', button: 'press' }, '/eos/ds/1/12', []],
 	['ds_press', { bank: '1', number: '3', button: 'release' }, '/eos/ds/1/3', [float(0)]],
 	['ds_press', { bank: '1', number: '', button: 'press' }, undefined, []],
