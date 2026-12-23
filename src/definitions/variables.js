@@ -11,6 +11,7 @@ const CUE_VARIABLES = ['active', 'pending', 'previous'].flatMap((type) => [
 	variable(`cue_${type}_num`, `The ${type} cue number`),
 	variable(`cue_${type}_label`, `The ${type} cue label`),
 	variable(`cue_${type}_duration`, `The ${type} cue duration in seconds`),
+	variable(`cue_${type}_timecode`, `The ${type} cue timecode`),
 	...(type === 'active' ? [variable('cue_active_intensity', 'The active cue intensity percent')] : []),
 ])
 

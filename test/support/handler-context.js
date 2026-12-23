@@ -1,4 +1,5 @@
 const { createRouter } = require('../../src/handlers')
+const { CueTimecodes } = require('../../src/state/cue-timecodes')
 const { LabelBook } = require('../../src/state/label-book')
 const { StateStore } = require('../../src/state/store')
 const { Timers } = require('../../src/state/timers')
@@ -12,6 +13,7 @@ function createHandlerContext(config = {}) {
 		requestLabel: jest.fn(),
 		requestCount: jest.fn(),
 		requestByIndex: jest.fn(),
+		requestCue: jest.fn(),
 	}
 	const getConfig = () => ({ user_id: 1, num_labels: 30, ...config })
 	const onListChanged = jest.fn()
@@ -22,6 +24,7 @@ function createHandlerContext(config = {}) {
 		getConfig,
 		onListChanged,
 		labels: new LabelBook({ client, store, getConfig, onListChanged }),
+		timecodes: new CueTimecodes({ client, store }),
 		wheels: new WheelBank(),
 		timers: new Timers(),
 		sync: { start: jest.fn() },

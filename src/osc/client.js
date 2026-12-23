@@ -47,6 +47,11 @@ class EosClient {
 		this.send(`/eos/get/${type}/index/${index}`)
 	}
 
+	/** Asks for a cue's details. Part 0 is the cue itself. */
+	requestCue(list, number) {
+		this.send(`/eos/get/cue/${list}/${number}/0`)
+	}
+
 	// Command line and keys
 
 	command(text, { clear = true, run = true } = {}) {

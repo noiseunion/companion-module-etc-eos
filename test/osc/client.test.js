@@ -48,4 +48,8 @@ describe('EosClient', () => {
 		expect(sentBy((client) => client.requestCount('cp'))).toEqual(['/eos/get/cp/count'])
 		expect(sentBy((client) => client.requestByIndex('cp', 0))).toEqual(['/eos/get/cp/index/0'])
 	})
+
+	test("requests a cue's details", () => {
+		expect(sentBy((client) => client.requestCue('1', '51.1'))).toEqual(['/eos/get/cue/1/51.1/0'])
+	})
 })

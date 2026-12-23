@@ -1,9 +1,10 @@
 /** Asks Eos for its current state. The answers arrive as ordinary messages. */
 class ConsoleSync {
-	constructor({ client, store, labels, getConfig, onReset }) {
+	constructor({ client, store, labels, timecodes, getConfig, onReset }) {
 		this.client = client
 		this.store = store
 		this.labels = labels
+		this.timecodes = timecodes
 		this.getConfig = getConfig
 		this.onReset = onReset
 	}
@@ -12,6 +13,7 @@ class ConsoleSync {
 	start() {
 		this.refresh()
 		this.labels.surveyAll()
+		this.timecodes.refresh()
 	}
 
 	/** Requests everything but labels, which don't depend on the selected channel. Eos tells us when they change. */

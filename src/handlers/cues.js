@@ -11,9 +11,10 @@ function cueVariables(type, { label, duration, intensity }) {
 }
 
 /** Tracks the active, pending and previous cues. */
-function registerCues(router, { store, checkFeedbacks }) {
+function registerCues(router, { store, checkFeedbacks, timecodes }) {
 	const setCue = (type, list, number) => {
 		store.publish({ [`cue_${type}_list`]: list, [`cue_${type}_num`]: number })
+		timecodes.cueChanged(type, list, number)
 		checkFeedbacks(`${type}_cue`)
 	}
 

@@ -1,5 +1,12 @@
 const { createHandlerContext } = require('../support/handler-context')
 
+// A cue's details, as in the example in ETC's show control guide.
+const cueDetails = (timecode) =>
+	[0, 'uid', 'Drums', 0, 0, 0, 0, 0, 0, 6000, 0, 0, 0, true, 901, 90, '', 'B', 'A', 3, 0, 0, true, 1, false].concat(
+		timecode,
+		0,
+	)
+
 describe('cues', () => {
 	test.each(['active', 'pending', 'previous'])('tracks the %s cue', (type) => {
 		const { receive, variables, checkFeedbacks } = createHandlerContext()
@@ -28,6 +35,49 @@ describe('cues', () => {
 		receive('/eos/out/active/cue/1/2', 1)
 		receive('/eos/out/active/cue/text', '')
 		expect(variables).toMatchObject({ cue_active_list: '', cue_active_num: '', cue_active_label: '' })
+	})
+
+	test.each(['active', 'pending', 'previous'])('looks up the timecode of the %s cue', (type) => {
+		const { receive, variables, client } = createHandlerContext()
+		receive(`/eos/out/${type}/cue/1/51.1`, 0)
+		receive(`/eos/out/${type}/cue/1/51.1`, 0.5)
+		expect(client.requestCue.mock.calls).toEqual([['1', '51.1']])
+
+		receive('/eos/out/get/cue/1/51.1/0/list/0/27', ...cueDetails('00:01:30:12'))
+		expect(variables[`cue_${type}_timecode`]).toBe('00:01:30:12')
+	})
+
+	test('clears the timecode when the cue changes', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/active/cue/1/1', 0)
+		receive('/eos/out/get/cue/1/1/0/list/0/27', ...cueDetails('00:00:10:00'))
+		receive('/eos/out/active/cue/1/2', 0)
+		expect(variables.cue_active_timecode).toBe('')
+	})
+
+	test('ignores the timecodes of other cues and parts', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/active/cue/1/1', 0)
+		receive('/eos/out/get/cue/1/2/0/list/0/27', ...cueDetails('00:00:20:00'))
+		receive('/eos/out/get/cue/1/1/1/list/0/27', ...cueDetails('00:00:30:00'))
+		expect(variables.cue_active_timecode).toBe('')
+	})
+
+	test('leaves the timecode blank when Eos sends none', () => {
+		const { receive, variables } = createHandlerContext()
+		receive('/eos/out/active/cue/1/1', 0)
+		receive('/eos/out/get/cue/1/1/0/list/0/3', 0, 'uid', 'Drums')
+		expect(variables.cue_active_timecode).toBe('')
+	})
+
+	test('looks up timecodes again when cues are edited, asking once per cue', () => {
+		const { receive, client } = createHandlerContext()
+		receive('/eos/out/active/cue/1/1', 1)
+		receive('/eos/out/previous/cue/1/1')
+		receive('/eos/out/pending/cue')
+		client.requestCue.mockClear()
+		receive('/eos/out/notify/cue/1/list/0/2', 5, 1)
+		expect(client.requestCue.mock.calls).toEqual([['1', '1']])
 	})
 
 	test.each(['pending', 'previous'])('clears the %s cue when there is none', (type) => {

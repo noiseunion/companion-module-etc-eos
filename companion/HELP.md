@@ -86,10 +86,12 @@ A list of the available variables is listed on the module's config page, and is 
 | $(etc-eos:cue_active_label)        | The active cue label                | Intermission                |
 | $(etc-eos:cue_active_duration)     | The active cue duration in seconds  | 3.0                         |
 | $(etc-eos:cue_active_intensity)    | The active cue intensity percent    | 100%                        |
+| $(etc-eos:cue_active_timecode)     | The active cue timecode             | 00:01:30:12                 |
 | $(etc-eos:cue_pending_list)        | The pending cue list number         | 1                           |
 | $(etc-eos:cue_pending_num)         | The pending cue number              | 40                          |
 | $(etc-eos:cue_pending_label)       | The pending cue label               | Act 3                       |
 | $(etc-eos:cue_pending_duration)    | The pending cue duration in seconds | 3.0                         |
+| $(etc-eos:cue_pending_timecode)    | The pending cue timecode            | 00:02:05:00                 |
 | $(etc-eos:show_name)               | The name of the show                | My show                     |
 | $(etc-eos:eos_version)             | The Eos software version            | 3.3.0.273                   |
 | $(etc-eos:fixture_library_version) | The fixture library version         | 3.3.0.102                   |

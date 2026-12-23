@@ -8,6 +8,7 @@ const { createRouter } = require('./handlers')
 const { EosClient } = require('./osc/client')
 const { EosConnection } = require('./osc/connection')
 const { ConsoleSync } = require('./state/console-sync')
+const { CueTimecodes } = require('./state/cue-timecodes')
 const { LabelBook } = require('./state/label-book')
 const { StateStore } = require('./state/store')
 const { Timers } = require('./state/timers')
@@ -61,10 +62,12 @@ class EosModule extends InstanceBase {
 			getConfig,
 			onListChanged: () => this.timers.restart('labels', () => this.defineVariables(), LIST_SETTLE_MS),
 		})
+		this.timecodes = new CueTimecodes({ client: this.client, store: this.store })
 		this.sync = new ConsoleSync({
 			client: this.client,
 			store: this.store,
 			labels: this.labels,
+			timecodes: this.timecodes,
 			getConfig,
 			onReset: () => checkFeedbacks('pending_cue', 'active_cue', 'previous_cue', 'connected', 'macroisfired'),
 		})
@@ -73,6 +76,7 @@ class EosModule extends InstanceBase {
 			store: this.store,
 			sync: this.sync,
 			labels: this.labels,
+			timecodes: this.timecodes,
 			wheels: this.wheels,
 			timers: this.timers,
 			getConfig,
