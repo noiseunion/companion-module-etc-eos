@@ -1,11 +1,9 @@
-const { LABEL_TYPES } = require('../constants')
-const { labelNumbers } = require('./label-numbers')
-
 /** Asks Eos for its current state. The answers arrive as ordinary messages. */
 class ConsoleSync {
-	constructor({ client, store, getConfig, onReset }) {
+	constructor({ client, store, labels, getConfig, onReset }) {
 		this.client = client
 		this.store = store
+		this.labels = labels
 		this.getConfig = getConfig
 		this.onReset = onReset
 	}
@@ -13,7 +11,7 @@ class ConsoleSync {
 	/** Requests everything. For a new connection, or a different show. */
 	start() {
 		this.refresh()
-		this.requestLabels()
+		this.labels.surveyAll()
 	}
 
 	/** Requests everything but labels, which don't depend on the selected channel. Eos tells us when they change. */
@@ -25,14 +23,6 @@ class ConsoleSync {
 		this.client.useUser(this.getConfig().user_id)
 		this.client.subscribe()
 		this.client.requestVersion()
-	}
-
-	requestLabels() {
-		for (const type of LABEL_TYPES) {
-			for (const number of labelNumbers(type, this.getConfig())) {
-				this.client.requestLabel(type, number)
-			}
-		}
 	}
 }
 

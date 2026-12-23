@@ -1,4 +1,5 @@
 const { createRouter } = require('../../src/handlers')
+const { LabelBook } = require('../../src/state/label-book')
 const { StateStore } = require('../../src/state/store')
 const { Timers } = require('../../src/state/timers')
 const { WheelBank } = require('../../src/state/wheel-bank')
@@ -6,16 +7,26 @@ const { WheelBank } = require('../../src/state/wheel-bank')
 /** The real handlers and state, with everything outside them faked. */
 function createHandlerContext(config = {}) {
 	const variables = {}
+	const store = new StateStore((values) => Object.assign(variables, values))
+	const client = {
+		requestLabel: jest.fn(),
+		requestCount: jest.fn(),
+		requestByIndex: jest.fn(),
+	}
+	const getConfig = () => ({ user_id: 1, num_labels: 30, ...config })
+	const onListChanged = jest.fn()
 	const context = {
 		variables,
-		store: new StateStore((values) => Object.assign(variables, values)),
+		store,
+		client,
+		getConfig,
+		onListChanged,
+		labels: new LabelBook({ client, store, getConfig, onListChanged }),
 		wheels: new WheelBank(),
 		timers: new Timers(),
-		client: { requestLabel: jest.fn() },
 		sync: { start: jest.fn() },
 		checkFeedbacks: jest.fn(),
 		onChannelChanged: jest.fn(),
-		getConfig: () => ({ user_id: 1, num_labels: 30, ...config }),
 	}
 	const router = createRouter(context)
 	const receive = (address, ...values) => router.dispatch({ address, args: values.map((value) => ({ value })) })

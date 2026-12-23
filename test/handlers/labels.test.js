@@ -1,5 +1,4 @@
 const { createHandlerContext } = require('../support/handler-context')
-const { changedTargets } = require('../../src/handlers/labels')
 
 describe('labels', () => {
 	test.each(['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp', 'sub', 'fx'])('tracks %s labels', (type) => {
@@ -32,25 +31,30 @@ describe('labels', () => {
 		expect(variables).toEqual({})
 	})
 
-	test('requests changed labels again, up to the limit', () => {
-		const { receive, client } = createHandlerContext({ num_labels: 10 })
-		receive('/eos/out/notify/group/list/0/4', 99, 3, '9-12')
+	test('requests changed labels again, decimals included', () => {
+		const { receive, client } = createHandlerContext()
+		receive('/eos/out/notify/group/list/0/3', 99, 3, '7.5')
 		expect(client.requestLabel.mock.calls).toEqual([
 			['group', 3],
-			['group', 9],
-			['group', 10],
+			['group', '7.5'],
 		])
+		expect(client.requestCount).not.toHaveBeenCalled()
 	})
 
-	test('follows changes to built-in effects, but not to others with high numbers', () => {
-		const { receive, client } = createHandlerContext({ num_labels: 10 })
-		receive('/eos/out/notify/fx/list/0/2', 1, 901)
-		receive('/eos/out/notify/fx/list/0/2', 2, 500)
-		receive('/eos/out/notify/sub/list/0/2', 3, 901)
-		expect(client.requestLabel.mock.calls).toEqual([['fx', 901]])
+	test('looks at the whole list again when a range changes', () => {
+		const { receive, client } = createHandlerContext()
+		receive('/eos/out/notify/group/list/0/3', 99, 3, '9-12')
+		expect(client.requestCount.mock.calls).toEqual([['group']])
+		expect(client.requestLabel).not.toHaveBeenCalled()
 	})
 
-	test('expands ranges and skips part-numbered targets', () => {
-		expect(changedTargets([1, '3-5', '7.5', 'x'])).toEqual([1, 3, 4, 5])
+	test('requests each target once Eos says how many there are', () => {
+		const { receive, client } = createHandlerContext()
+		receive('/eos/out/get/cp/count', 3)
+		expect(client.requestByIndex.mock.calls).toEqual([
+			['cp', 0],
+			['cp', 1],
+			['cp', 2],
+		])
 	})
 })

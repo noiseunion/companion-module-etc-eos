@@ -37,5 +37,15 @@ describe('EosClient', () => {
 
 	test('requests a label', () => {
 		expect(sentBy((client) => client.requestLabel('group', 7))).toEqual(['/eos/get/group', [int(7)]])
+		expect(sentBy((client) => client.requestLabel('group', '7'))).toEqual(['/eos/get/group', [int(7)]])
+	})
+
+	test('puts decimal numbers in the address', () => {
+		expect(sentBy((client) => client.requestLabel('group', '7.5'))).toEqual(['/eos/get/group/7.5'])
+	})
+
+	test('requests a list by its size, then by position', () => {
+		expect(sentBy((client) => client.requestCount('cp'))).toEqual(['/eos/get/cp/count'])
+		expect(sentBy((client) => client.requestByIndex('cp', 0))).toEqual(['/eos/get/cp/index/0'])
 	})
 })

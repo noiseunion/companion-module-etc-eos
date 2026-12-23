@@ -46,7 +46,7 @@ _A User ID of `-1` refers to whichever user the console is currently set to._
 
 The **Use TCP SLIP** setting will use port 3037 with TCP 1.1 SLIP protocol, otherwise it will use port 3032. This is a new option since EOS 3.1 for 3rd party connections.
 
-The **Labels to poll** setting controls how many `group_label_X`, `preset_label_X`, `macro_label_X`, palette, submaster and effect label variables are created and actively queried from the console.
+The module finds every group, preset, macro, palette, submaster and effect in the show by itself. The **Labels to poll** setting decides how many label variables always exist, even when there's nothing in the show with that number. For example, 30 means `group_label_1` to `group_label_30` can always be used on a button. Anything else in the show gets a variable while it exists.
 
 ## Actions
 
@@ -260,15 +260,13 @@ There is a sample Stream Deck + configuration file in the github repository that
 
 To allow the use of buttons to select groups, and capture the group label for use on the buttons, there are a set of variables that hold this information.
 
-The module captures group labels from `group_label_1` up to your configured **Labels to poll** value.
+Variables from `group_label_1` up to your configured **Labels to poll** value always exist. By default, that's `group_label_1` through `group_label_30`.
 
-By default this is:
-
-group_label_1 through group_label_30
+Groups with higher or decimal numbers, such as `group_label_7.5`, have a variable for as long as the group exists.
 
 ## Palette, submaster and effect labels
 
-These work the same way, up to your configured **Labels to poll** value:
+These work the same way:
 
 | Variable    | Description              |
 | ----------- | ------------------------ |
@@ -279,7 +277,7 @@ These work the same way, up to your configured **Labels to poll** value:
 | sub_label_X | Submaster labels         |
 | fx_label_X  | Effect labels            |
 
-One with no label shows as a single space, and one that doesn't exist is empty. Decimal numbers aren't polled. The effects that come with Eos, from 901 to 918, are always included.
+One with no label shows as a single space, and one that doesn't exist is empty. The effects that come with Eos, from 901 to 918, always have variables.
 
 ## Feedbacks
 

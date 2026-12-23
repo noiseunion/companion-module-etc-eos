@@ -31,8 +31,20 @@ class EosClient {
 		this.send('/eos/get/version')
 	}
 
+	/** Asks for one target. Eos only accepts decimal numbers as part of the address. */
 	requestLabel(type, number) {
-		this.send(`/eos/get/${type}`, [int(number)])
+		if (Number.isInteger(Number(number))) this.send(`/eos/get/${type}`, [int(Number(number))])
+		else this.send(`/eos/get/${type}/${number}`)
+	}
+
+	/** Asks how many targets of a type there are. */
+	requestCount(type) {
+		this.send(`/eos/get/${type}/count`)
+	}
+
+	/** Asks for a target by its position in the list, counting from 0. */
+	requestByIndex(type, index) {
+		this.send(`/eos/get/${type}/index/${index}`)
 	}
 
 	// Command line and keys

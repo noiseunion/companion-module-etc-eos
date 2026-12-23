@@ -1,4 +1,5 @@
 const { LABEL_TYPES, NUM_SOFTKEYS, WHEEL_CATEGORIES, WHEELS_PER_CATEGORY } = require('../constants')
+const { variableId: labelId } = require('../state/label-book')
 const { labelNumbers } = require('../state/label-numbers')
 const { WHEEL_PARAMETERS } = require('./wheel-parameters')
 
@@ -49,21 +50,26 @@ const SOFTKEY_VARIABLES = numbersTo(NUM_SOFTKEYS).map((key) =>
 	variable(`softkey_label_${key}`, `Soft key ${key}'s label`),
 )
 
-function labelVariables(config) {
-	return LABEL_TYPES.flatMap((type) =>
-		labelNumbers(type, config).map((number) => variable(`${type}_label_${number}`, `${type} ${number}'s label`)),
+function labelVariables(config, targets) {
+	const always = LABEL_TYPES.flatMap((type) => labelNumbers(type, config).map((number) => ({ type, number })))
+	const variables = [...always, ...targets].map(({ type, number }) =>
+		variable(labelId(type, number), `${type} ${number}'s label`),
 	)
+	return [...new Map(variables.map((each) => [each.variableId, each])).values()]
 }
 
-/** The "Labels to poll" setting decides how many label variables there are. */
-function getVariableDefinitions(config) {
+/**
+ * Labels up to the "Labels to poll" setting always have a variable, so buttons can count on them.
+ * Any others get one while they exist.
+ */
+function getVariableDefinitions(config, targets = []) {
 	return [
 		...CUE_VARIABLES,
 		...CONSOLE_VARIABLES,
 		...PARAMETER_VARIABLES,
 		...CATEGORY_VARIABLES,
 		...SOFTKEY_VARIABLES,
-		...labelVariables(config),
+		...labelVariables(config, targets),
 	]
 }
 

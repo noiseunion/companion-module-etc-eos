@@ -8,9 +8,13 @@ const { createRouter } = require('./handlers')
 const { EosClient } = require('./osc/client')
 const { EosConnection } = require('./osc/connection')
 const { ConsoleSync } = require('./state/console-sync')
+const { LabelBook } = require('./state/label-book')
 const { StateStore } = require('./state/store')
 const { Timers } = require('./state/timers')
 const { WheelBank } = require('./state/wheel-bank')
+
+// Labels arrive one at a time, so wait for a pause before listing them again.
+const LIST_SETTLE_MS = 200
 
 /** Connects Companion to Eos: builds the parts, wires them together, and follows Companion's lifecycle. */
 class EosModule extends InstanceBase {
@@ -51,9 +55,16 @@ class EosModule extends InstanceBase {
 		this.wheels = new WheelBank()
 		this.store = new StateStore((values) => this.setVariableValues(values))
 		this.client = new EosClient((address, args) => this.send(address, args))
+		this.labels = new LabelBook({
+			client: this.client,
+			store: this.store,
+			getConfig,
+			onListChanged: () => this.timers.restart('labels', () => this.defineVariables(), LIST_SETTLE_MS),
+		})
 		this.sync = new ConsoleSync({
 			client: this.client,
 			store: this.store,
+			labels: this.labels,
 			getConfig,
 			onReset: () => checkFeedbacks('pending_cue', 'active_cue', 'previous_cue', 'connected', 'macroisfired'),
 		})
@@ -61,6 +72,7 @@ class EosModule extends InstanceBase {
 			client: this.client,
 			store: this.store,
 			sync: this.sync,
+			labels: this.labels,
 			wheels: this.wheels,
 			timers: this.timers,
 			getConfig,
@@ -75,11 +87,17 @@ class EosModule extends InstanceBase {
 	}
 
 	defineVariablesAndPresets() {
-		const count = labelsToPoll(this.config)
-		const variables = getVariableDefinitions(this.config)
+		const variables = this.defineVariables()
+		this.setVariableValues({ ...blankValues(variables), ...this.store.values, ...this.labels.toVariables() })
+		this.setPresetDefinitions(getPresetDefinitions(labelsToPoll(this.config)))
+	}
+
+	/** Companion drops values for variables it doesn't know yet, so labels are published again afterwards. */
+	defineVariables() {
+		const variables = getVariableDefinitions(this.config, this.labels.targets())
 		this.setVariableDefinitions(variables)
-		this.setVariableValues({ ...blankValues(variables), ...this.store.values })
-		this.setPresetDefinitions(getPresetDefinitions(count))
+		this.setVariableValues(this.labels.toVariables())
+		return variables
 	}
 
 	connect() {

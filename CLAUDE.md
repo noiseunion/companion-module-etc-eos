@@ -27,6 +27,8 @@ Use the Yarn version in `package.json`, through Corepack. Don't use npm to insta
 - Wheel numbers change with the selected fixture. Use the wheel's name, not its number.
 - Wheel names vary in case and spelling between fixtures.
 - Asking for a target that doesn't exist gets a reply without `/list/` in the address.
+- `LabelBook` finds targets by asking for a count, then each one by position. That's the only way to find decimal numbers. `notify` messages say which ones changed.
+- Companion throws away values for variables that aren't defined. Define a variable before setting it.
 - Labels don't depend on the selected channel, and Eos sends a notice when one changes. Don't request them again on channel changes.
 - Command line errors arrive as text in the command line, written as either `Error:` or `Error :`.
 

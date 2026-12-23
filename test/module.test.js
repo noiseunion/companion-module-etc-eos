@@ -41,23 +41,7 @@ describe('EosModule', () => {
 			'/eos/user',
 			'/eos/subscribe',
 			'/eos/get/version',
-			'/eos/get/group',
-			'/eos/get/group',
-			'/eos/get/preset',
-			'/eos/get/preset',
-			'/eos/get/macro',
-			'/eos/get/macro',
-			'/eos/get/ip',
-			'/eos/get/ip',
-			'/eos/get/fp',
-			'/eos/get/fp',
-			'/eos/get/cp',
-			'/eos/get/cp',
-			'/eos/get/bp',
-			'/eos/get/bp',
-			'/eos/get/sub',
-			'/eos/get/sub',
-			...Array(20).fill('/eos/get/fx'), // Two, plus the built-in ones.
+			...['group', 'preset', 'macro', 'ip', 'fp', 'cp', 'bp', 'sub', 'fx'].map((type) => `/eos/get/${type}/count`),
 		])
 	})
 
@@ -90,7 +74,22 @@ describe('EosModule', () => {
 	test('requests labels again when a show is loaded', () => {
 		eos().received = []
 		eos().say('/eos/out/event/show/loaded')
-		expect(eos().received).toContainEqual({ address: '/eos/get/cp', args: [{ type: 'i', value: 2 }] })
+		expect(eos().addresses()).toContain('/eos/get/cp/count')
+	})
+
+	test('gives targets past the setting a variable while they exist', () => {
+		const defined = () => instance.variableDefinitions.map(({ variableId }) => variableId)
+		eos().say('/eos/out/get/group/2/list/0/5', 0, 'uid', 'Front')
+		eos().say('/eos/out/get/group/7.5/list/0/5', 1, 'uid', 'Specials')
+		instance.variables = {} // Companion forgets values for variables it doesn't know.
+		jest.advanceTimersByTime(200)
+		expect(defined()).toContain('group_label_7.5')
+		expect(new Set(defined()).size).toBe(defined().length)
+		expect(instance.variables).toEqual({ group_label_2: 'Front', 'group_label_7.5': 'Specials' })
+
+		eos().say('/eos/out/get/group/7.5')
+		jest.advanceTimersByTime(200)
+		expect(defined()).not.toContain('group_label_7.5')
 	})
 
 	test('keeps known values when only the label count changes', async () => {
